@@ -1,0 +1,16 @@
+# deps / build
+node_modules/
+dist/
+frontend/dist/
+.env
+frontend/.env
+frontend/.env.local
+.DS_Store
+*.log
+
+# SDD scratch (não versionar)
+specs/**/.work/
+
+# editor
+.vscode/
+!.cursor/skills/

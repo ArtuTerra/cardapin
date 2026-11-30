@@ -1,0 +1,279 @@
+-- =============================================================================
+-- Cardápio Digital — schema completo (Supabase)
+-- =============================================================================
+-- Como usar (SQL Editor do Supabase):
+-- 1. Cole e execute este arquivo inteiro UMA vez num projeto limpo.
+-- 2. Em Authentication → Providers → Email: desative "Confirm email" (aula).
+-- 3. Cadastre-se pelo app (nasce role = 'usuario').
+-- 4. Promova o primeiro admin (substitua o e-mail):
+--
+--    UPDATE public.profiles
+--    SET role = 'admin'
+--    WHERE id = (
+--      SELECT id FROM auth.users WHERE email = 'seu-email@exemplo.com'
+--    );
+--
+-- Conceito: RLS = regra no banco. Front só esconde UI; o Postgres decide.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1) Função is_admin() — SECURITY DEFINER
+-- Por quê: policies RLS precisam ler profiles sem cair em recursão de policy.
+-- search_path fixo evita hijack de schema.
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid()
+      AND role = 'admin'
+  );
+$$;
+
+-- -----------------------------------------------------------------------------
+-- 2) profiles — 1:1 com auth.users
+-- role: 'admin' | 'usuario' (PROMPT 2). Cadastro sempre nasce 'usuario'.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+  nome text NOT NULL,
+  role text NOT NULL DEFAULT 'usuario'
+    CHECK (role IN ('admin', 'usuario')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Trigger: ao cadastrar no Auth, cria o profile automaticamente
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, nome, role)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'nome', split_part(NEW.email, '@', 1)),
+    'usuario'
+  );
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- Impede o cliente de se auto-promover a admin.
+-- No SQL Editor do Supabase auth.uid() é NULL → promoção manual funciona.
+CREATE OR REPLACE FUNCTION public.impedir_mudanca_role()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role AND auth.uid() IS NOT NULL THEN
+    RAISE EXCEPTION 'Você não pode alterar o próprio role. Peça promoção via SQL Editor.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_impedir_mudanca_role ON public.profiles;
+CREATE TRIGGER trg_impedir_mudanca_role
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.impedir_mudanca_role();
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "profiles_select_own" ON public.profiles;
+CREATE POLICY "profiles_select_own"
+  ON public.profiles FOR SELECT
+  TO authenticated
+  USING (id = auth.uid());
+
+DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
+CREATE POLICY "profiles_update_own"
+  ON public.profiles FOR UPDATE
+  TO authenticated
+  USING (id = auth.uid())
+  WITH CHECK (id = auth.uid());
+
+-- Sem policy de INSERT/DELETE no cliente: só o trigger (e o SQL Editor) mexe.
+
+-- -----------------------------------------------------------------------------
+-- 3) itens_cardapio — CRUD do admin; cliente só vê ativos
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.itens_cardapio (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome text NOT NULL,
+  descricao text,
+  preco numeric(10, 2) NOT NULL CHECK (preco >= 0),
+  ativo boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.itens_cardapio ENABLE ROW LEVEL SECURITY;
+
+-- Anônimo: só itens ativos (cardápio da mesa)
+DROP POLICY IF EXISTS "itens_select_anon_ativos" ON public.itens_cardapio;
+CREATE POLICY "itens_select_anon_ativos"
+  ON public.itens_cardapio FOR SELECT
+  TO anon
+  USING (ativo = true);
+
+-- Autenticado: vê todos (admin gerencia inativos também)
+DROP POLICY IF EXISTS "itens_select_auth" ON public.itens_cardapio;
+CREATE POLICY "itens_select_auth"
+  ON public.itens_cardapio FOR SELECT
+  TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "itens_insert_admin" ON public.itens_cardapio;
+CREATE POLICY "itens_insert_admin"
+  ON public.itens_cardapio FOR INSERT
+  TO authenticated
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "itens_update_admin" ON public.itens_cardapio;
+CREATE POLICY "itens_update_admin"
+  ON public.itens_cardapio FOR UPDATE
+  TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "itens_delete_admin" ON public.itens_cardapio;
+CREATE POLICY "itens_delete_admin"
+  ON public.itens_cardapio FOR DELETE
+  TO authenticated
+  USING (public.is_admin());
+
+-- -----------------------------------------------------------------------------
+-- 4) pedidos — cliente cria; equipe lê/atualiza
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.pedidos (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  mesa text NOT NULL,
+  status text NOT NULL DEFAULT 'pendente'
+    CHECK (status IN ('pendente', 'atendido')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_pedidos_status_created
+  ON public.pedidos (status, created_at);
+
+ALTER TABLE public.pedidos ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "pedidos_select_auth" ON public.pedidos;
+CREATE POLICY "pedidos_select_auth"
+  ON public.pedidos FOR SELECT
+  TO authenticated
+  USING (true);
+
+-- Mesa (anon) e equipe podem criar pedido
+DROP POLICY IF EXISTS "pedidos_insert_all" ON public.pedidos;
+CREATE POLICY "pedidos_insert_all"
+  ON public.pedidos FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "pedidos_update_auth" ON public.pedidos;
+CREATE POLICY "pedidos_update_auth"
+  ON public.pedidos FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- -----------------------------------------------------------------------------
+-- 5) itens_pedido — 1:N com pedidos (histórico de preço)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.itens_pedido (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  pedido_id uuid NOT NULL REFERENCES public.pedidos (id) ON DELETE CASCADE,
+  item_cardapio_id uuid NOT NULL REFERENCES public.itens_cardapio (id) ON DELETE RESTRICT,
+  quantidade integer NOT NULL CHECK (quantidade > 0),
+  preco_unitario numeric(10, 2) NOT NULL CHECK (preco_unitario >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_itens_pedido_pedido
+  ON public.itens_pedido (pedido_id);
+
+ALTER TABLE public.itens_pedido ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "itens_pedido_select_auth" ON public.itens_pedido;
+CREATE POLICY "itens_pedido_select_auth"
+  ON public.itens_pedido FOR SELECT
+  TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "itens_pedido_insert_all" ON public.itens_pedido;
+CREATE POLICY "itens_pedido_insert_all"
+  ON public.itens_pedido FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "itens_pedido_update_auth" ON public.itens_pedido;
+CREATE POLICY "itens_pedido_update_auth"
+  ON public.itens_pedido FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- -----------------------------------------------------------------------------
+-- 6) chamados — "chamar garçom"
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.chamados (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  mesa text NOT NULL,
+  status text NOT NULL DEFAULT 'pendente'
+    CHECK (status IN ('pendente', 'atendido')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chamados_status_created
+  ON public.chamados (status, created_at);
+
+ALTER TABLE public.chamados ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "chamados_select_auth" ON public.chamados;
+CREATE POLICY "chamados_select_auth"
+  ON public.chamados FOR SELECT
+  TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "chamados_insert_all" ON public.chamados;
+CREATE POLICY "chamados_insert_all"
+  ON public.chamados FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "chamados_update_auth" ON public.chamados;
+CREATE POLICY "chamados_update_auth"
+  ON public.chamados FOR UPDATE
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- -----------------------------------------------------------------------------
+-- 7) Seed opcional de cardápio (útil para testar a mesa antes do CRUD)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.itens_cardapio (nome, descricao, preco, ativo)
+SELECT * FROM (VALUES
+  ('X-Burguer', 'Pão, hambúrguer e queijo', 22.90, true),
+  ('Batata frita', 'Porção média', 12.00, true),
+  ('Refrigerante lata', '350 ml', 6.50, true)
+) AS v(nome, descricao, preco, ativo)
+WHERE NOT EXISTS (SELECT 1 FROM public.itens_cardapio LIMIT 1);
+
+-- =============================================================================
+-- Fim do schema
+-- =============================================================================
