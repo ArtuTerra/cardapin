@@ -1,22 +1,24 @@
 # Tasks — Auth e perfis
 
-**Status:** Not Started
+**Status:** Not Started (só o scaffold da TASK-01 está feito)
+
+**Drift:** TASK-02 em diante ainda cita Vitest, `.tsx`, `ProtectedRoute` e `profiles.perfil`. Fonte da verdade: PROMPT 2 (`.jsx`, `RotaPrivada` / `RotaAdmin`, `services/`, `profiles.role`). Alinhar esse arquivo antes de implementar a auth.
 
 ---
 
 ## Phase 0 — Setup
 
-- [ ] TASK-01 — ⚙️ **Scaffold Vite React+TS+Tailwind em `frontend/`**
+- [x] TASK-01 — ⚙️ **Scaffold Vite React JS + Tailwind v4 em `frontend/`**
 
-  Criterion: app sobe localmente
+  Criterion: app sobe localmente, em JavaScript, com Tailwind v4 e as pastas do PROMPT 2
 
-  Files: `frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/main.tsx`
+  Files: `frontend/package.json`, `frontend/vite.config.js`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/.env.example`
 
   Verify: `cd frontend && npm run build`
 
-  Done when: build exit 0
+  Done when: build exit 0; pastas `components/`, `pages/`, `contexts/`, `services/`, `routes/` existem; `.env.example` tem as duas vars `VITE_`
 
-  Evidence:
+  Evidence: `npm run build` com exit 0 (2026-11-30). Sem auth, rotas ou CRUD nesta etapa.
 
 - [ ] TASK-02 — ⚙️ **Instalar deps (router, supabase, query, vitest)**
 

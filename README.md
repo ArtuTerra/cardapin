@@ -26,7 +26,7 @@ Cliente e equipe dependem de papel e memória: ninguém vê com clareza há quan
 ```text
 docs/       # contexto de produto (visão → arquitetura)
 specs/      # SDD: intent / spec / plan / tasks por feature
-frontend/   # app React (a implementar)
+frontend/   # app React (Vite JS + Tailwind v4; auth e rotas na sequência)
 database/   # SQL schema, RLS, seed
 ```
 

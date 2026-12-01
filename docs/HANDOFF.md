@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-11-30** · Autor da sessão: Arthur + agente · Status: **pausado após etapa do banco**
+> Última atualização: **2026-11-30** · Autor da sessão: Arthur + agente · Status: **scaffold do frontend pronto; aguarda OK**
 
 ---
 
@@ -76,28 +76,27 @@ Windows + terminal VS Code/Cursor.
 
 ### Frontend / Git / Deploy
 
-- [ ] App Vite **não** scaffoldado (`frontend/` só tem README)  
-- [ ] Sem commits de etapa (há `commit-inicial` placeholder; `.gitignore` já cobre `node_modules`, `dist`, `.env`)  
-- [ ] Sem GitHub/Vercel configurados nesta sessão  
+- [x] App Vite scaffoldado em `frontend/`: JavaScript, Tailwind v4 (`@tailwindcss/vite`), pastas `components/ pages/ contexts/ services/ routes/`, `App.jsx`, `main.jsx`, `.env.example`  
+- [ ] Auth, rotas, layout e 404 **ainda não** (próxima micro-etapa, depois do OK)  
+- [ ] CRUD, fila, Impeccable, `vercel.json` e env na Vercel ainda não  
+- [ ] `.gitignore` cobre `node_modules`, `dist` e `.env`  
 
 ---
 
 ## 5. Onde paramos (cursor exato)
 
-**Última etapa concluída no chat:** entregar e explicar `database/schema.sql` → aguardar OK.  
-**Arthur pediu pausa** antes do OK da execução do SQL e antes do scaffold.
+**Última etapa concluída:** scaffold do frontend (itens 3 e 4 abaixo). **Parar e esperar o OK do Arthur.**  
+**Schema no Supabase:** ainda **não confirmado** (o agente de nuvem não pergunta no meio da etapa).
 
-**Próxima micro-etapa (SEG — banco/auth/rotas/layout):**
+Itens desta micro-etapa:
 
-1. Confirmar se o `schema.sql` já foi rodado no Supabase (perguntar se não souber).  
-2. Se ainda não: lembrar Confirm email OFF + promoção admin depois do 1º user.  
-3. Scaffold Vite **JS** em `frontend/` + Tailwind v4 + pastas:
-   ```text
-   components/  pages/  contexts/  services/  routes/
-   App.jsx  main.jsx
-   ```
-4. `.env.example` com as duas vars `VITE_`.  
-5. Ainda **não** implementar CRUD/fila nesta micro-etapa — só base auth/rotas/layout depois do scaffold (ou na micro-etapa seguinte, uma por vez).
+1. Confirmar se o `schema.sql` já foi rodado no Supabase — **pendente; Arthur confirma no OK.**  
+2. Se ainda não: Confirm email OFF + promoção admin depois do 1º user — **lembrar de novo no relatório.**  
+3. Scaffold Vite **JS** em `frontend/` + Tailwind v4 + pastas — **feito.**  
+4. `.env.example` com as duas vars `VITE_` — **feito.**  
+5. Auth/rotas/layout **não** entram neste passo. CRUD e fila também não.
+
+**Próxima micro-etapa (só depois do OK):** base de auth, rotas e layout (`AuthContext`, `services/`, `RotaPrivada`, `RotaAdmin`, `Outlet`, 404). Uma etapa por vez.
 
 Ordem das aulas (PROMPT 2):
 
@@ -140,16 +139,16 @@ Detalhe: `docs/05_telas_rotas.md`, `docs/04_permissoes.md`.
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: uma etapa por vez, JS sem TS, Tailwind v4, services/, role em profiles, esperar meu OK.
-Próximo: confirmar schema no Supabase (se ainda não rodei) e scaffold do frontend Vite.
+Próximo: com meu OK, base de auth/rotas/layout (AuthContext, services/, RotaPrivada, RotaAdmin, Outlet, 404). O schema.sql no Supabase segue sem confirmação.
 ```
 
 ---
 
 ## 9. Checklist rápido ao retomar
 
-- [ ] Li HANDOFF + PROMPT 2  
-- [ ] Schema já aplicado no Supabase? (sim/não)  
-- [ ] Scaffold `frontend/` JS + Tailwind v4  
+- [x] Li HANDOFF + PROMPT 2  
+- [ ] Schema já aplicado no Supabase? (sim/não — Arthur ainda não confirmou)  
+- [x] Scaffold `frontend/` JS + Tailwind v4  
 - [ ] AuthContext + services + RotaPrivada/RotaAdmin + layout/404  
 - [ ] Só então: CRUD / mesa / fila  
 - [ ] Impeccable nas telas na QUA  
