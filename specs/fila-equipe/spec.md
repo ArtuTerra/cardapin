@@ -38,14 +38,17 @@ A equipe acompanha pedidos e chamados pendentes com tempo de espera, ajusta quan
 - O usuário pode ajustar a `quantidade` de um `itens_pedido`.
 - O usuário pode marcar um pedido como `atendido`.
 - O sistema mostra loading e erro.
+- O sistema mostra o estado **vazio** quando a consulta conclui sem pedido pendente, distinto de loading, erro e sucesso.
 
 **Módulo Chamados:**
 - O usuário autenticado pode listar chamados `pendente` com mesa e tempo.
 - O usuário pode marcar chamado como `atendido`.
+- O sistema mostra o estado **vazio** quando a consulta conclui sem chamado pendente, distinto de loading, erro e sucesso.
 
 **Módulo Tempo:**
 - O sistema calcula espera a partir de `created_at` (ex.: “há 4 min”).
 - O sistema destaca visualmente esperas longas (opcional UX, ex.: > 10 min).
+- O sistema mostra o estado **vazio** quando não há pedido ou chamado pendente para calcular a espera, distinto de loading, erro e sucesso.
 
 ---
 

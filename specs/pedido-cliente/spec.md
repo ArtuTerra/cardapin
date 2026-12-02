@@ -34,16 +34,19 @@ O cliente na mesa consulta o cardápio ativo, monta e envia um pedido e pode cha
 - O usuário pode ver itens ativos com nome, descrição e preço.
 - O sistema esconde itens com `ativo = false`.
 - O sistema mostra loading e erro de carga.
+- O sistema mostra o estado **vazio** quando não há item ativo, distinto de loading, erro e sucesso.
 
 **Módulo Carrinho / pedido:**
 - O usuário pode adicionar/remover itens e alterar quantidades no carrinho local.
 - O usuário pode enviar o pedido vinculado à mesa da URL.
 - O sistema grava `pedidos` + `itens_pedido` com `preco_unitario` congelado.
 - O sistema rejeita envio de carrinho vazio.
+- O sistema mostra o estado **vazio** quando o carrinho não tem itens, distinto de loading, erro e sucesso do envio.
 
 **Módulo Chamado:**
 - O usuário pode criar um chamado de garçom para a mesa.
 - O sistema confirma que o chamado foi registrado.
+- O sistema mostra o estado **vazio** enquanto não há confirmação de chamado, distinto de loading, erro e sucesso.
 
 ---
 

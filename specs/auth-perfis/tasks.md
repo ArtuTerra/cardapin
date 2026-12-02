@@ -2,7 +2,7 @@
 
 **Status:** Not Started (só o scaffold da TASK-01 está feito)
 
-**Drift:** TASK-02 em diante ainda cita Vitest, `.tsx`, `ProtectedRoute` e `profiles.perfil`. Fonte da verdade: PROMPT 2 (`.jsx`, `RotaPrivada` / `RotaAdmin`, `services/`, `profiles.role`). Alinhar esse arquivo antes de implementar a auth.
+**Verificação da aula:** manual — `cd frontend && npm run build` e o fluxo no navegador. Vitest não é obrigatório. Acesso ao Supabase só em `services/`. Papel em `profiles.role`. Rotas: `RotaPrivada` e `RotaAdmin`.
 
 ---
 
@@ -20,21 +20,21 @@
 
   Evidence: `npm run build` com exit 0 (2026-11-30). Sem auth, rotas ou CRUD nesta etapa.
 
-- [ ] TASK-02 — ⚙️ **Instalar deps (router, supabase, query, vitest)**
+- [ ] TASK-02 — ⚙️ **Instalar deps (router, supabase, query)**
 
-  Criterion: dependências do plan disponíveis
+  Criterion: dependências do plan disponíveis em JavaScript
 
   Files: `frontend/package.json`
 
-  Verify: `cd frontend && npx vitest run` (smoke ou “no tests”)
+  Verify: `cd frontend && npm run build`
 
-  Done when: Vitest executa sem erro de config
+  Done when: `react-router-dom`, `@supabase/supabase-js` e `@tanstack/react-query` estão no `package.json` e o build termina com exit 0. Vitest não entra como dependência obrigatória.
 
   Evidence:
 
 - [ ] TASK-03 — ⚙️ **SQL `profiles` + RLS + seed em `database/`**
 
-  Criterion: docs/03 + docs/04 refletidos em SQL
+  Criterion: docs/03 + docs/04 refletidos em SQL; `profiles.role` com `admin` | `usuario`
 
   Files: `database/001_profiles.sql`, `database/seed.sql`
 
@@ -50,53 +50,53 @@
 
 ### Feature: autenticar com email/senha
 
-- [ ] TASK-10 — 🔴 **Test: signIn chama Supabase e expõe sessão**
+- [ ] TASK-10 — 🔴 **Conferir no navegador: entrar chama o Supabase e expõe a sessão**
 
   Criterion: `spec.md §3 → O usuário pode autenticar com email e senha`
 
-  Files: `frontend/src/contexts/auth.test.ts` (ou equivalente)
+  Files: `frontend/src/services/auth.js`, `frontend/src/contexts/AuthContext.jsx`
 
-  Verify: `npx vitest run src/contexts/auth`
+  Verify: fluxo no navegador (login válido). `cd frontend && npm run build`. Vitest não é obrigatório.
 
-  Done when: falha por implementação ausente
+  Done when: a sessão aparece após o login e o build termina com exit 0
 
   Evidence:
 
 - [ ] TASK-11 — 🟢 **Implementar AuthProvider + LoginPage**
 
-  Criterion: igual TASK-10 + erro de credencial
+  Criterion: igual TASK-10 + erro de credencial; o componente não chama o Supabase direto
 
-  Files: `frontend/src/lib/supabase.ts`, `frontend/src/contexts/AuthContext.tsx`, `frontend/src/pages/LoginPage.tsx`
+  Files: `frontend/src/services/supabase.js`, `frontend/src/services/auth.js`, `frontend/src/contexts/AuthContext.jsx`, `frontend/src/pages/LoginPage.jsx`
 
-  Verify: `npx vitest run src/contexts/auth`
+  Verify: fluxo no navegador (credencial válida e inválida) e `cd frontend && npm run build`
 
-  Done when: testes verdes; UI mostra erro em falha
+  Done when: build exit 0; a UI mostra erro quando a credencial falha; `AuthContext` lê o perfil por `services/`
 
   Evidence:
 
 ### Feature: carregar perfil e proteger rotas
 
-- [ ] TASK-20 — 🔴 **Test: AdminRoute bloqueia não-admin**
+- [ ] TASK-20 — 🔴 **Conferir no navegador: RotaAdmin bloqueia quem não é admin**
 
-  Criterion: `spec.md §3 → bloqueia /admin/* se não for admin`
+  Criterion: `spec.md §3 → bloqueia /admin/* se role não for admin`
 
-  Files: `frontend/src/routes/AdminRoute.test.tsx`
+  Files: `frontend/src/routes/RotaAdmin.jsx`
 
-  Verify: `npx vitest run src/routes/AdminRoute`
+  Verify: fluxo no navegador com `usuario` e com `admin`. `cd frontend && npm run build`. Vitest não é obrigatório.
 
-  Done when: Red pelo guard ausente
+  Done when: quem tem `profiles.role` diferente de `admin` não permanece em `/admin/*`; build exit 0
 
   Evidence:
 
-- [ ] TASK-21 — 🟢 **Implementar ProtectedRoute + AdminRoute + logout**
+- [ ] TASK-21 — 🟢 **Implementar RotaPrivada + RotaAdmin + logout**
 
   Criterion: §3 rotas + logout
 
-  Files: `frontend/src/routes/*.tsx`, `frontend/src/App.tsx`
+  Files: `frontend/src/routes/RotaPrivada.jsx`, `frontend/src/routes/RotaAdmin.jsx`, `frontend/src/App.jsx`
 
-  Verify: `npx vitest run src/routes`
+  Verify: fluxo no navegador (`/equipe` sem sessão, `/admin` sem admin, logout) e `cd frontend && npm run build`
 
-  Done when: exit 0
+  Done when: build exit 0 e os três fluxos seguem a spec
 
   Evidence:
 
@@ -106,12 +106,12 @@
 
 | spec §3 feature | plan contract/entity | task IDs |
 |---|---|---|
-| Autenticar email/senha | `signInWithPassword` / LoginPage | TASK-10 + TASK-11 |
+| Autenticar email/senha | `services/auth.js` `entrar` / LoginPage | TASK-10 + TASK-11 |
 | Erro de credenciais | LoginPage | TASK-11 |
-| Logout | `signOut` | TASK-21 |
-| Carregar `profiles.perfil` | profiles + AuthProvider | TASK-11 |
-| Bloquear `/admin/*` | AdminRoute | TASK-20 + TASK-21 |
-| Bloquear `/equipe/*` sem sessão | ProtectedRoute | TASK-21 |
+| Logout | `services/auth.js` `sair` | TASK-21 |
+| Carregar `profiles.role` | profiles + AuthProvider via `services/` | TASK-11 |
+| Bloquear `/admin/*` | RotaAdmin | TASK-20 + TASK-21 |
+| Bloquear `/equipe/*` sem sessão | RotaPrivada | TASK-21 |
 | Restaurar sessão | `getSession` / onAuthStateChange | TASK-11 |
 | Loading de sessão | AuthProvider | TASK-11 |
 
