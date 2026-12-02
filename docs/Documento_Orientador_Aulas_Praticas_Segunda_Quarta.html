@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documento Orientador — Aulas Práticas de Projeto Integrado</title>
+<style>
+:root{
+  --bg:#07090d;--panel:#0f131a;--border:#28303d;--text:#f4f7fb;--muted:#aeb8c7;
+  --cyan:#28d7ff;--green:#45f59a;--violet:#9a70ff;--pink:#ff5cd6;--yellow:#ffd866;--red:#ff6b7a
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.62}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#090c11;border-right:1px solid var(--border);padding:24px 18px}
+.brand{font-weight:900;font-size:22px}.brand span{color:var(--cyan)}
+.small{color:var(--muted);font-size:13px;margin:6px 0 22px}
+nav a{display:block;padding:8px 10px;margin:2px 0;color:#dbe2ec;text-decoration:none;border-radius:8px;font-size:13px}
+nav a:hover{background:#151b24;color:white}
+main{min-width:0}
+.hero,.section{padding:54px 7vw;border-bottom:1px solid var(--border)}
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+background:radial-gradient(circle at 80% 10%,rgba(154,112,255,.16),transparent 28%),radial-gradient(circle at 12% 85%,rgba(40,215,255,.10),transparent 30%),#07090d}
+.kicker{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--pink)}
+h1{font-size:clamp(42px,6vw,74px);line-height:1.04;margin:10px 0 18px}
+h2{font-size:clamp(29px,4vw,46px);line-height:1.12;margin:10px 0 20px}
+h3{font-size:21px;margin:20px 0 8px}
+p,li{font-size:17px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card,.box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.box{margin:14px 0}.objective{border-left:4px solid var(--cyan)}.method{border-left:4px solid var(--violet)}
+.success{border-left:4px solid var(--green)}.attention{border-left:4px solid var(--yellow)}.warning{border-left:4px solid var(--red)}
+.flow{white-space:pre-wrap;background:#090c11;border:1px solid var(--border);border-radius:14px;padding:18px;margin:16px 0;font-family:Consolas,monospace;font-size:17px;color:#e9edf5}
+.badge{display:inline-block;padding:5px 10px;border-radius:999px;border:1px solid var(--border);margin:4px 5px 4px 0;font-size:13px;font-weight:800}
+table{width:100%;border-collapse:collapse;background:var(--panel);margin-top:16px}
+th,td{border:1px solid var(--border);padding:12px;text-align:left;vertical-align:top}
+th{color:var(--cyan);background:#0b0f15}
+code{font-family:Consolas,monospace;background:#0a0d12;border:1px solid #26303b;border-radius:6px;padding:2px 6px}
+pre{background:#090c11;border:1px solid var(--border);border-radius:14px;padding:18px;overflow:auto;font-size:15px;line-height:1.5}
+footer{padding:26px 7vw;color:var(--muted);font-size:13px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--border)}.grid{grid-template-columns:1fr}.hero,.section{padding:38px 22px}}
+@media print{aside{display:none}.layout{display:block}body,.hero,.section{background:white;color:black}.card,.box,table,pre,.flow{background:white;color:black;border-color:#bbb}.muted{color:#444}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">Projeto Integrado <span>React + Supabase</span></div>
+  <div class="small">Documento orientador das aulas práticas de segunda e quarta</div>
+  <nav>
+    <a href="#apresentacao">Apresentação</a>
+    <a href="#objetivos">Objetivos</a>
+    <a href="#metodologia">Metodologia</a>
+    <a href="#arquitetura">Arquitetura</a>
+    <a href="#preparacao">Preparação</a>
+    <a href="#aula1">Aula de Segunda</a>
+    <a href="#aula2">Aula de Quarta</a>
+    <a href="#ia">Uso de IA</a>
+    <a href="#estrutura">Estrutura do Projeto</a>
+    <a href="#banco">Banco e Supabase</a>
+    <a href="#frontend">Frontend React</a>
+    <a href="#github">GitHub</a>
+    <a href="#deploy">Vercel</a>
+    <a href="#criterios">Critérios de Aprendizagem</a>
+    <a href="#resultado">Resultado Esperado</a>
+  </nav>
+</aside>
+
+<main>
+<section class="hero" id="apresentacao">
+  <div class="kicker">Desenvolvimento Front-end — Etapa 2</div>
+  <h1>Projeto Integrado em Duas Aulas Práticas</h1>
+  <p class="muted">Documento orientador para a construção guiada de uma aplicação web completa utilizando React, Supabase, GitHub e Vercel.</p>
+  <div>
+    <span class="badge">React + Vite</span>
+    <span class="badge">Supabase</span>
+    <span class="badge">GitHub</span>
+    <span class="badge">Vercel</span>
+    <span class="badge">IA como apoio</span>
+  </div>
+  <div class="grid" style="margin-top:26px">
+    <div class="card"><h3>Segunda-feira</h3><p>Contextualização, concepção, arquitetura, modelagem do domínio, estrutura do projeto, Supabase, autenticação, perfis e base do frontend.</p></div>
+    <div class="card"><h3>Quarta-feira</h3><p>Componentização, dados, CRUD, permissões, Loading, erro, UX, Git/GitHub e publicação do frontend na Vercel.</p></div>
+  </div>
+</section>
+
+<section class="section" id="objetivos">
+  <div class="kicker">Objetivos</div>
+  <h2>Finalidade das duas aulas</h2>
+  <div class="box objective"><h3>Objetivo geral</h3><p>Conduzir os estudantes, com apoio de Inteligência Artificial e orientação docente, pela construção de uma aplicação web completa e coerente, utilizando uma arquitetura moderna e os principais conceitos trabalhados na Etapa 2 da disciplina.</p></div>
+  <p>Ao final das duas aulas, o estudante deverá compreender:</p>
+  <ul>
+    <li>como transformar uma ideia em um domínio de aplicação;</li>
+    <li>como identificar usuários, perfis, entidades e permissões;</li>
+    <li>como estruturar um projeto React;</li>
+    <li>como utilizar o Supabase como banco, autenticação e backend;</li>
+    <li>como relacionar frontend, dados e permissões;</li>
+    <li>como trabalhar componentes, Props, State, eventos, formulários, rotas e dados remotos;</li>
+    <li>como representar Loading, Erro e Sucesso;</li>
+    <li>como versionar o projeto no GitHub;</li>
+    <li>como publicar o frontend na Vercel;</li>
+    <li>como explicar e justificar as decisões tomadas.</li>
+  </ul>
+</section>
+
+<section class="section" id="metodologia">
+  <div class="kicker">Metodologia</div>
+  <h2>Tema livre, construção guiada e aprendizagem com IA</h2>
+  <div class="box method"><h3>Tema livre</h3><p>O projeto terá tema livre, desde que permita aplicar os conteúdos estudados e possua domínio coerente, usuários, perfis, dados relacionados, regras de acesso e funcionalidades reais.</p></div>
+  <p>O professor conduzirá a construção como um processo de concepção e engenharia, e não como uma sequência de comandos prontos.</p>
+  <div class="flow">IDEIA
+↓
+PROBLEMA
+↓
+USUÁRIOS
+↓
+PERFIS
+↓
+ENTIDADES
+↓
+RELACIONAMENTOS
+↓
+PERMISSÕES
+↓
+ARQUITETURA
+↓
+IMPLEMENTAÇÃO
+↓
+TESTES
+↓
+VERSIONAMENTO
+↓
+DEPLOY</div>
+  <p>Durante a contextualização, o professor poderá perguntar aluno por aluno que tipo de aplicação gostaria de desenvolver ou qual problema poderia ser melhorado com uma solução digital.</p>
+  <div class="box attention"><h3>Importante</h3><p>O objetivo não é fazer todos copiarem o mesmo sistema. O projeto construído em sala será uma referência metodológica para que o estudante aprenda o processo e depois consiga adaptá-lo a outro domínio.</p></div>
+</section>
+
+<section class="section" id="arquitetura">
+  <div class="kicker">Arquitetura padrão das aulas</div>
+  <h2>React no frontend, Supabase como backend e banco</h2>
+  <div class="flow">USUÁRIO
+   ↓
+FRONTEND
+React + Vite + Tailwind
+   ↓
+SUPABASE
+├── Authentication
+├── PostgreSQL
+├── API / SDK
+└── RLS / Permissões</div>
+  <p>Para versionamento e publicação:</p>
+  <div class="flow">PROJETO LOCAL
+   ↓
+GIT
+   ↓
+GITHUB
+   ↓
+VERCEL
+   ↓
+FRONTEND PUBLICADO</div>
+  <table>
+    <tr><th>Camada</th><th>Tecnologia</th><th>Responsabilidade</th></tr>
+    <tr><td>Frontend</td><td>React + Vite + Tailwind</td><td>Interface, componentes, navegação, formulários, estados e UX.</td></tr>
+    <tr><td>Backend</td><td>Supabase</td><td>Autenticação, serviços, acesso a dados e permissões.</td></tr>
+    <tr><td>Banco</td><td>PostgreSQL no Supabase</td><td>Persistência e relacionamentos.</td></tr>
+    <tr><td>Versionamento</td><td>Git + GitHub</td><td>Histórico e repositório remoto.</td></tr>
+    <tr><td>Deploy</td><td>Vercel</td><td>Publicação do frontend React.</td></tr>
+  </table>
+</section>
+
+<section class="section" id="preparacao">
+  <div class="kicker">Preparação</div>
+  <h2>Contas e ferramentas necessárias</h2>
+  <ul>
+    <li>conta no Supabase;</li>
+    <li>conta no GitHub;</li>
+    <li>conta na Vercel;</li>
+    <li>VS Code;</li>
+    <li>Node.js e npm.</li>
+  </ul>
+  <div class="box attention"><h3>Estudantes sem ferramenta de IA paga</h3><p>Não será pressuposto que todos possuam IA paga. GitHub, Supabase e configurações serão ensinados também com prints, orientação visual e acompanhamento do professor, garantindo que todos consigam acompanhar o processo.</p></div>
+  <p>A IA é um recurso de apoio. O aprendizado esperado continua sendo a compreensão do projeto, da arquitetura e das decisões realizadas.</p>
+</section>
+
+<section class="section" id="aula1">
+  <div class="kicker">Aula de Segunda-feira</div>
+  <h2>Concepção, arquitetura, banco, Supabase e base React</h2>
+  <div class="box objective"><h3>Objetivo</h3><p>Partir de um tema livre e chegar a um projeto tecnicamente estruturado, com domínio definido, arquitetura planejada, banco modelado no Supabase, autenticação iniciada e base React organizada.</p></div>
+
+  <h3>1. Contextualização e concepção</h3>
+  <ul><li>problema;</li><li>público;</li><li>perfis;</li><li>funcionalidades;</li><li>dados necessários.</li></ul>
+
+  <h3>2. Modelagem do domínio</h3>
+  <div class="flow">USUÁRIOS
+↓
+PERFIS
+↓
+ENTIDADES
+↓
+RELACIONAMENTOS
+↓
+PERMISSÕES</div>
+
+  <h3>3. Estrutura do projeto</h3>
+  <p>Após a ideia estar consolidada, a turma organizará a estrutura de diretórios e documentos. Essa estrutura será montada ainda na contextualização e concepção, antes da implementação.</p>
+
+  <h3>4. Planejamento do banco</h3>
+  <p>Antes de criar tabelas no Supabase, deverão estar claras as entidades, atributos, chaves e relacionamentos.</p>
+  <div class="flow">DOMÍNIO
+↓
+ENTIDADES
+↓
+ATRIBUTOS
+↓
+RELACIONAMENTOS
+↓
+SCRIPT SQL
+↓
+SUPABASE</div>
+
+  <h3>5. Supabase</h3>
+  <ul><li>projeto;</li><li>PostgreSQL;</li><li>tabelas;</li><li>relacionamentos;</li><li>Authentication;</li><li>perfis;</li><li>políticas iniciais de acesso.</li></ul>
+
+  <h3>6. Base do frontend</h3>
+  <ul><li>React + Vite;</li><li>Tailwind;</li><li>estrutura de pastas;</li><li>integração com Supabase;</li><li>login;</li><li>sessão;</li><li>rotas iniciais.</li></ul>
+
+  <div class="box success"><h3>Resultado esperado</h3><p>Projeto contextualizado, arquitetura definida, banco criado no Supabase, autenticação iniciada e frontend React estruturado para continuidade.</p></div>
+</section>
+
+<section class="section" id="aula2">
+  <div class="kicker">Aula de Quarta-feira</div>
+  <h2>Funcionalidades, dados, UX, GitHub e publicação</h2>
+  <div class="box objective"><h3>Objetivo</h3><p>Evoluir o projeto até um estado funcional, integrado, versionado e publicado, aplicando os conceitos centrais da Etapa 2.</p></div>
+
+  <h3>1. Componentização e organização</h3><p>Componentes reutilizáveis, páginas, Props e separação de responsabilidades.</p>
+  <h3>2. State, eventos e formulários</h3><p>Interação, campos, ações e atualização da interface.</p>
+  <h3>3. Rotas, perfis e proteção</h3><p>Navegação, áreas de administrador e usuário e rotas protegidas.</p>
+  <h3>4. Integração com dados</h3><p>Operações com dados reais no Supabase.</p>
+  <h3>5. Estados da interface</h3>
+  <div class="flow">REQUISIÇÃO
+↓
+LOADING
+↓
+ERRO ou SUCESSO
+↓
+INTERFACE</div>
+  <h3>6. TanStack Query</h3><p>Aplicação introdutória nas consultas em que fizer sentido.</p>
+  <h3>7. UX e responsividade</h3><p>Feedback, estado vazio, formulários, cards, menus e comportamento em diferentes larguras.</p>
+  <h3>8. Git e GitHub</h3><p>Versionamento, commits e publicação do código.</p>
+  <h3>9. Vercel</h3><p>Importação do repositório, configuração e deploy do frontend.</p>
+
+  <div class="box success"><h3>Resultado esperado</h3><p>Aplicação funcional, integrada ao Supabase, com autenticação, perfis, permissões, dados reais, estados de interface, GitHub e frontend publicado na Vercel.</p></div>
+</section>
+
+<section class="section" id="ia">
+  <div class="kicker">Uso de Inteligência Artificial</div>
+  <h2>IA como ferramenta de desenvolvimento e aprendizagem</h2>
+  <p>O uso de IA é permitido. O objetivo não é medir quem escreve mais código manualmente, e sim ensinar o estudante a utilizar a ferramenta de maneira consciente.</p>
+  <div class="flow">COMPREENDER
+↓
+DEFINIR
+↓
+CONTEXTUALIZAR A IA
+↓
+GERAR UMA ETAPA
+↓
+ANALISAR
+↓
+TESTAR
+↓
+CORRIGIR
+↓
+ENTENDER
+↓
+AVANÇAR</div>
+  <div class="box warning"><h3>Regra de aprendizagem</h3><p>A IA pode auxiliar na construção, mas o estudante deverá compreender o que foi criado e ser capaz de explicar decisões, estrutura, ferramentas, entidades, permissões, componentes e fluxos.</p></div>
+</section>
+
+<section class="section" id="estrutura">
+  <div class="kicker">Estrutura do projeto</div>
+  <h2>Organização antes da implementação</h2>
+  <p>A estrutura definitiva será construída após a contextualização e concepção do projeto.</p>
+  <pre><code>projeto/
+├── docs/
+├── specs/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── contexts/
+│   │   ├── services/
+│   │   ├── routes/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── ...
+├── database/
+│   └── schema.sql
+└── README.md</code></pre>
+  <div class="box attention"><p>A estrutura é uma referência. Pastas e arquivos devem existir quando houver responsabilidade real para eles.</p></div>
+</section>
+
+<section class="section" id="banco">
+  <div class="kicker">Banco e Backend</div>
+  <h2>Supabase como plataforma central</h2>
+  <ul><li>PostgreSQL;</li><li>Authentication;</li><li>API/SDK;</li><li>controle de acesso;</li><li>RLS quando necessário.</li></ul>
+  <div class="flow">MODELO DO DOMÍNIO
+↓
+SCRIPT SQL
+↓
+REVISÃO
+↓
+EXECUÇÃO NO SUPABASE
+↓
+TESTE DAS RELAÇÕES
+↓
+PERMISSÕES
+↓
+INTEGRAÇÃO COM O FRONTEND</div>
+</section>
+
+<section class="section" id="frontend">
+  <div class="kicker">Frontend</div>
+  <h2>React como foco da disciplina</h2>
+  <p>Embora o projeto utilize banco e backend, o foco acadêmico continua sendo Desenvolvimento Front-end.</p>
+  <div class="grid">
+    <div class="card"><strong>Estrutura React</strong><br>JSX, páginas, componentes e responsabilidades.</div>
+    <div class="card"><strong>Componentização</strong><br>Reutilização e Props.</div>
+    <div class="card"><strong>Interação</strong><br>State, eventos e formulários.</div>
+    <div class="card"><strong>Navegação</strong><br>React Router, rotas e proteção.</div>
+    <div class="card"><strong>Dados remotos</strong><br>Supabase, Loading, Erro e Sucesso.</div>
+    <div class="card"><strong>Experiência</strong><br>Feedback, responsividade e clareza visual.</div>
+  </div>
+</section>
+
+<section class="section" id="github">
+  <div class="kicker">Versionamento</div>
+  <h2>Git e GitHub</h2>
+  <div class="flow">VS CODE
+↓
+GIT
+↓
+COMMIT
+↓
+PUSH
+↓
+GITHUB</div>
+  <div class="box warning"><h3>Não publicar</h3><p><code>node_modules</code>, arquivos <code>.env</code> e informações sensíveis não devem ir para o repositório.</p></div>
+</section>
+
+<section class="section" id="deploy">
+  <div class="kicker">Deploy</div>
+  <h2>Publicação do frontend na Vercel</h2>
+  <div class="flow">GITHUB
+↓
+VERCEL
+↓
+IMPORTAR REPOSITÓRIO
+↓
+CONFIGURAR VARIÁVEIS
+↓
+BUILD
+↓
+DEPLOY
+↓
+APLICAÇÃO PUBLICADA</div>
+  <p>Após o deploy, testar login, perfis, permissões, navegação, dados e responsividade.</p>
+</section>
+
+<section class="section" id="criterios">
+  <div class="kicker">Critérios de aprendizagem</div>
+  <h2>O que será observado durante as duas aulas</h2>
+  <table>
+    <tr><th>Dimensão</th><th>Evidência esperada</th></tr>
+    <tr><td>Coerência do domínio</td><td>Problema, usuários, entidades e funcionalidades fazem sentido entre si.</td></tr>
+    <tr><td>Arquitetura</td><td>Compreensão do papel do React, Supabase, GitHub e Vercel.</td></tr>
+    <tr><td>Banco e dados</td><td>Entidades e relacionamentos correspondem ao domínio.</td></tr>
+    <tr><td>Autenticação</td><td>Login, sessão e perfis coerentes.</td></tr>
+    <tr><td>Permissões</td><td>Administrador e usuário comum possuem comportamentos diferentes.</td></tr>
+    <tr><td>React</td><td>Organização, componentização, Props, State, eventos, formulários e rotas.</td></tr>
+    <tr><td>Dados remotos</td><td>Loading, Erro e Sucesso tratados.</td></tr>
+    <tr><td>UX</td><td>Feedback e responsividade adequados.</td></tr>
+    <tr><td>Versionamento</td><td>Projeto publicado no GitHub.</td></tr>
+    <tr><td>Deploy</td><td>Frontend publicado na Vercel.</td></tr>
+    <tr><td>Compreensão</td><td>O estudante consegue explicar o que foi construído, mesmo utilizando IA.</td></tr>
+  </table>
+</section>
+
+<section class="section" id="resultado">
+  <div class="kicker">Resultado final</div>
+  <h2>O que deve existir ao final das duas aulas</h2>
+  <div class="flow">✓ domínio definido
+✓ projeto estruturado
+✓ banco no Supabase
+✓ autenticação
+✓ admin e usuário comum
+✓ permissões
+✓ React organizado
+✓ componentes
+✓ Props
+✓ State
+✓ eventos
+✓ formulários
+✓ rotas
+✓ proteção de perfil
+✓ dados remotos
+✓ Loading
+✓ tratamento de erro
+✓ TanStack Query quando fizer sentido
+✓ UX
+✓ responsividade
+✓ Git
+✓ GitHub
+✓ Vercel
+✓ aplicação publicada</div>
+  <div class="box success"><h3>Mensagem central</h3><p>As duas aulas funcionarão como preparação prática para a atividade avaliativa individual. O estudante aprenderá o processo completo em sala e depois aplicará a mesma lógica a outro tema, adaptando requisitos, banco, permissões, componentes, interface e funcionalidades.</p></div>
+</section>
+
+<footer>Documento orientador — Desenvolvimento Front-end — Etapa 2 — Aulas práticas de segunda e quarta.</footer>
+</main>
+</div>
+</body>
+</html>
