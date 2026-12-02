@@ -30,11 +30,10 @@
 - `from('chamados').insert({ mesa, status: 'pendente' })`
 
 **Frontend:**
-- `<CardapioPage>` — lista + add
-- `<CartBar>` / drawer — resumo e enviar
-- `<ConfirmacaoPage>` — sucesso + chamar garçom
-- `CartProvider` — estado local
-- `useCardapioQuery`, `useEnviarPedido`, `useChamarGarcom`
+- `<MesaPage>` — cardápio + carrinho (`/mesa/:mesa`); carrinho em `useState`
+- `<ItemCardapio>` e `<Carrinho>` — props
+- `<MesaConfirmadaPage>` — pedido enviado (`/mesa/:mesa/confirmado`)
+- `services/cardapio.js`, `services/pedidosCliente.js`, `services/chamados.js`
 
 ## 4. External dependencies
 

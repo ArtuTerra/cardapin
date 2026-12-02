@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-11-30** · Autor da sessão: Arthur + agente · Status: **scaffold do frontend pronto; aguarda OK**
+> Última atualização: **2026-12-02** · Autor da sessão: Arthur + agente · Status: **documento da aula conferido; specs alinhadas; implementação em branches separadas**
 
 ---
 
@@ -66,37 +66,39 @@ Windows + terminal VS Code/Cursor.
 - [x] PROMPT 2 alinhado nos docs principais (`role`, JS, `services/`, publishable key)  
 - [x] `docs/design.md` (direção Impeccable)  
 - [x] Impeccable instalado  
+- [x] Documento orientador conferido em **2026-12-02** (`docs/Documento_Orientador_Aulas_Praticas_Segunda_Quarta.html`)
+
+O documento da aula é o método: ideia → problema → usuários → perfis → entidades → relacionamentos → permissões → arquitetura → implementação → testes → versionamento → deploy. O app de referência continua o Cardápio Digital. Nenhuma entidade nova.
+
+Lacuna encontrada nessa conferência: estado **vazio** pouco explícito na seção 3 de `crud-itens-cardapio`, `pedido-cliente` e `fila-equipe`, e tasks antigas em TypeScript. Corrigido neste alinhamento (uma frase de vazio por módulo; tasks em `.jsx`/`.js`, `RotaPrivada`/`RotaAdmin`, `services/`, `profiles.role`, verificação manual com `npm run build` + fluxo no navegador). RLS em todas as tabelas permanece (PROMPT 2), mesmo o HTML genérico dizer "RLS quando necessário".
 
 ### Banco
 
 - [x] `database/schema.sql` **gerado e explicado ao Arthur**  
 - [ ] **Arthur ainda NÃO confirmou execução** no SQL Editor do Supabase  
-- [ ] Confirm email ainda não verificado como OFF no projeto Supabase  
-- [ ] Admin ainda não promovido (só depois do 1º cadastro no app)
+- [ ] Confirm email OFF continua **manual** no projeto Supabase  
+- [ ] Promoção do admin continua **manual** (só depois do 1º cadastro no app)
 
 ### Frontend / Git / Deploy
 
 - [x] App Vite scaffoldado em `frontend/`: JavaScript, Tailwind v4 (`@tailwindcss/vite`), pastas `components/ pages/ contexts/ services/ routes/`, `App.jsx`, `main.jsx`, `.env.example`  
-- [ ] Auth, rotas, layout e 404 **ainda não** (próxima micro-etapa, depois do OK)  
-- [ ] CRUD, fila, Impeccable, `vercel.json` e env na Vercel ainda não  
-- [ ] `.gitignore` cobre `node_modules`, `dist` e `.env`  
+- [ ] Auth/rotas, CRUD, mesa e fila: implementação **em andamento em branches separadas**. Neste branch a documentação é que foi alinhada.  
+- [ ] `vercel.json` entra com o frontend (rewrite SPA). A publicação na Vercel depende da conta do Arthur.  
+- [x] `.gitignore` cobre `node_modules`, `dist` e `.env`  
 
 ---
 
 ## 5. Onde paramos (cursor exato)
 
-**Última etapa concluída:** scaffold do frontend (itens 3 e 4 abaixo). **Parar e esperar o OK do Arthur.**  
-**Schema no Supabase:** ainda **não confirmado** (o agente de nuvem não pergunta no meio da etapa).
+**Conferência de 2026-12-02:** o documento orientador foi lido. Ele é o método da disciplina (ideia → deploy). O app de referência continua o Cardápio Digital. Nenhuma entidade nova.
 
-Itens desta micro-etapa:
+**Lacuna que esta conferência fechou na documentação:** estado vazio pouco explícito nas specs de CRUD, pedido e fila, e tasks antigas em TypeScript. RLS em todas as tabelas permanece, como manda o PROMPT 2, mesmo o HTML genérico dizer "RLS quando necessário".
 
-1. Confirmar se o `schema.sql` já foi rodado no Supabase — **pendente; Arthur confirma no OK.**  
-2. Se ainda não: Confirm email OFF + promoção admin depois do 1º user — **lembrar de novo no relatório.**  
-3. Scaffold Vite **JS** em `frontend/` + Tailwind v4 + pastas — **feito.**  
-4. `.env.example` com as duas vars `VITE_` — **feito.**  
-5. Auth/rotas/layout **não** entram neste passo. CRUD e fila também não.
+**Schema no Supabase:** ainda **não confirmado** pelo Arthur. Confirm email OFF e a promoção do admin continuam manuais.
 
-**Próxima micro-etapa (só depois do OK):** base de auth, rotas e layout (`AuthContext`, `services/`, `RotaPrivada`, `RotaAdmin`, `Outlet`, 404). Uma etapa por vez.
+**Implementação:** em andamento em branches separadas (auth/rotas, crud, mesa, fila). Este branch só alinha a documentação. A TASK-01 de `auth-perfis` segue feita porque o scaffold já passou no `npm run build`; o restante das tasks continua aberto.
+
+**Deploy:** `vercel.json` entra com o frontend. A publicação na Vercel depende da conta do Arthur.
 
 Ordem das aulas (PROMPT 2):
 
@@ -124,12 +126,12 @@ Detalhe: `docs/05_telas_rotas.md`, `docs/04_permissoes.md`.
 
 | Ordem | Slug | Aula | Status tasks |
 |-------|------|------|----------------|
-| 1 | `auth-perfis` | SEG | not started (plan já alinhado ao PROMPT 2) |
-| 2 | `crud-itens-cardapio` | SEG/QUA | not started — alguns paths ainda citam `.tsx`/Vitest (atualizar ao implementar) |
-| 3 | `pedido-cliente` | SEG | not started — idem drift TS |
-| 4 | `fila-equipe` | QUA | not started — idem drift TS |
+| 1 | `auth-perfis` | SEG | TASK-01 feita (scaffold); demais abertas. Tasks em `.jsx`, `RotaPrivada` / `RotaAdmin`, `services/`, `profiles.role` |
+| 2 | `crud-itens-cardapio` | SEG/QUA | not started neste branch — tasks alinhadas (JS, `services/`, verificação manual, estado vazio) |
+| 3 | `pedido-cliente` | SEG | not started neste branch — tasks alinhadas |
+| 4 | `fila-equipe` | QUA | not started neste branch — tasks alinhadas |
 
-**Nota de drift:** specs antigas ainda podem falar `perfil`, TypeScript, Vitest ou `ProtectedRoute`. **Fonte da verdade = PROMPT 2 + este handoff + `docs/03`–`06`.** Ao tocar uma feature, alinhe o `tasks.md` para `.jsx` / `RotaPrivada` / `services/`.
+**Nota (2026-12-02):** os quatro `tasks.md` seguem o PROMPT 2 (JavaScript, `services/`, `profiles.role`, `RotaPrivada` / `RotaAdmin`). Verificação da aula é manual (`npm run build` + fluxo no navegador); Vitest não é obrigatório. Fonte da verdade do app = PROMPT 2 + este handoff + `docs/03`–`06`. O HTML da aula é o método, não um domínio novo.
 
 ---
 
@@ -138,8 +140,8 @@ Detalhe: `docs/05_telas_rotas.md`, `docs/04_permissoes.md`.
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
-Respeite: uma etapa por vez, JS sem TS, Tailwind v4, services/, role em profiles, esperar meu OK.
-Próximo: com meu OK, base de auth/rotas/layout (AuthContext, services/, RotaPrivada, RotaAdmin, Outlet, 404). O schema.sql no Supabase segue sem confirmação.
+Respeite: uma etapa por vez, JS sem TS, Tailwind v4, services/, role em profiles, RotaPrivada/RotaAdmin, esperar meu OK.
+A implementação de auth/rotas, crud, mesa e fila segue em branches separadas. O schema.sql no Supabase segue sem confirmação do Arthur. Confirm email OFF e a promoção do admin continuam manuais. vercel.json entra com o frontend; publicar na Vercel depende da conta do Arthur.
 ```
 
 ---
@@ -147,12 +149,13 @@ Próximo: com meu OK, base de auth/rotas/layout (AuthContext, services/, RotaPri
 ## 9. Checklist rápido ao retomar
 
 - [x] Li HANDOFF + PROMPT 2  
-- [ ] Schema já aplicado no Supabase? (sim/não — Arthur ainda não confirmou)  
+- [x] Documento orientador conferido em 2026-12-02 (método ideia → deploy; app continua o Cardápio Digital; nenhuma entidade nova)  
+- [ ] Schema já aplicado no Supabase? (não — Arthur ainda não confirmou)  
+- [ ] Confirm email OFF e promoção do admin (continuam manuais)  
 - [x] Scaffold `frontend/` JS + Tailwind v4  
-- [ ] AuthContext + services + RotaPrivada/RotaAdmin + layout/404  
-- [ ] Só então: CRUD / mesa / fila  
+- [ ] Auth/rotas, CRUD, mesa e fila — em andamento em branches separadas; não concluídos neste branch  
 - [ ] Impeccable nas telas na QUA  
-- [ ] `vercel.json` rewrite + env na Vercel  
+- [ ] `vercel.json` entra com o frontend; a publicação na Vercel depende da conta do Arthur  
 
 ---
 

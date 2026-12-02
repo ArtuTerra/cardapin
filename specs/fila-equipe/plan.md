@@ -5,7 +5,7 @@
 - **Frontend:** React + TanStack Query (`refetchInterval`)
 - **Backend / API:** Supabase session JWT
 - **Database:** pedidos, itens_pedido, chamados
-- **Authentication:** ProtectedRoute (`usuario` | `admin`)
+- **Authentication:** RotaPrivada (`usuario` | `admin`)
 - **Hosting:** Vercel
 - **Test runner (unit):** Vitest
 - **Test runner (E2E):** nenhum no MVP
@@ -30,14 +30,15 @@
 - select/update chamados
 
 **Frontend:**
-- `<FilaPedidosPage>` — lista + tempo + ações
-- `<ChamadosPage>` — lista + atender
-- `formatTempoEspera(createdAt)` — util puro (fácil de testar)
-- hooks: `useFilaPedidos`, `useAtualizarQuantidade`, `useAtenderPedido`, `useChamados`
+- `<EquipePage>` — fila de pedidos (`/equipe`)
+- `<ChamadosPage>` — chamados (`/equipe/chamados`)
+- `<CartaoPedido>` e `<CartaoChamado>` — props
+- `textoEspera(createdAt)` na página — “há X min”, sem biblioteca de data
+- `services/fila.js` — leitura e update da fila e dos chamados
 
 ## 4. External dependencies
 
-- **date-fns** ou util próprio — formatar “há X min”. Fallback: util local sem lib.
+- Função local `textoEspera`. Sem date-fns.
 - **@tanstack/react-query** — polling. Fallback: botão atualizar.
 
 ## 5. Technical risks and mitigations
