@@ -41,7 +41,7 @@ O administrador cadastra, edita, desativa/remove itens do cardápio e define pre
 - O usuário admin pode criar item com nome, descrição e preço.
 - O usuário admin pode editar um item existente.
 - O sistema valida nome obrigatório e preço ≥ 0.
-- O sistema mostra o estado **vazio** no formulário de criação, distinto de loading, erro e sucesso ao salvar.
+- Erro de validação fica no formulário, distinto do erro de rede e do sucesso ao salvar.
 
 **Módulo Remoção / ativação:**
 - O usuário admin pode marcar item como inativo (esconder do público).
@@ -77,7 +77,7 @@ O administrador cadastra, edita, desativa/remove itens do cardápio e define pre
 - **Frontend:** páginas admin + mutations TanStack Query
 - **Backend:** Supabase `from('itens_cardapio')`
 - **Database:** tabela `itens_cardapio` + RLS admin
-- **Authentication:** AdminRoute
+- **Authentication:** RotaAdmin
 - **Hosting:** Vercel
 
 ---

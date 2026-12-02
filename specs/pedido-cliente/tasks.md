@@ -14,7 +14,7 @@
 
   Criterion: docs/03 + docs/04 (insert anon, select equipe)
 
-  Files: `database/003_pedidos.sql`, `database/004_chamados.sql`
+  Files: `database/schema.sql`
 
   Verify: revisão SQL
 
@@ -40,11 +40,11 @@
 
   Evidence:
 
-- [ ] TASK-11 — 🟢 **CardapioPage + loading/erro/vazio/sucesso**
+- [ ] TASK-11 — 🟢 **MesaPage + loading/erro/vazio/sucesso**
 
   Criterion: ver cardápio; consulta sem item ativo mostra estado vazio
 
-  Files: `frontend/src/pages/mesa/CardapioPage.jsx`, `frontend/src/services/cardapio.js`
+  Files: `frontend/src/pages/MesaPage.jsx`, `frontend/src/services/cardapio.js`
 
   Verify: fluxo no navegador (loading, erro, cardápio vazio e cardápio com itens) e `cd frontend && npm run build`
 
@@ -54,11 +54,11 @@
 
 ### Feature: carrinho local
 
-- [ ] TASK-20 — 🔴 **Conferir no navegador: add/remove/qty no CartProvider**
+- [ ] TASK-20 — 🔴 **Conferir no navegador: add/remove/qty no state da mesa**
 
   Criterion: adicionar/remover/alterar quantidades
 
-  Files: `frontend/src/contexts/CartContext.jsx`
+  Files: `frontend/src/pages/MesaPage.jsx`, `frontend/src/components/Carrinho.jsx`
 
   Verify: fluxo no navegador no carrinho. `cd frontend && npm run build`. Vitest não é obrigatório.
 
@@ -70,7 +70,7 @@
 
   Criterion: igual §3 carrinho; carrinho sem itens é estado vazio
 
-  Files: `frontend/src/contexts/CartContext.jsx`, componentes de carrinho em `.jsx`
+  Files: `frontend/src/pages/MesaPage.jsx`, `frontend/src/components/ItemCardapio.jsx`, `frontend/src/components/Carrinho.jsx`
 
   Verify: fluxo no navegador (carrinho vazio e carrinho com itens) e `cd frontend && npm run build`
 
@@ -88,7 +88,7 @@
 
   Criterion: rejeita envio vazio
 
-  Files: `frontend/src/services/pedidos.js`
+  Files: `frontend/src/services/pedidosCliente.js`
 
   Verify: fluxo no navegador tentando enviar sem itens. `cd frontend && npm run build`. Vitest não é obrigatório.
 
@@ -100,7 +100,7 @@
 
   Criterion: grava pedidos + itens_pedido com preco_unitario via `services/`
 
-  Files: `frontend/src/services/pedidos.js`, `frontend/src/pages/mesa/ConfirmacaoPage.jsx`
+  Files: `frontend/src/services/pedidosCliente.js`, `frontend/src/pages/MesaConfirmadaPage.jsx`
 
   Verify: fluxo no navegador (enviar pedido e ver confirmação) e `cd frontend && npm run build`
 
@@ -112,9 +112,9 @@
 
 - [ ] TASK-40 — 🟢 **Gravar chamado**
 
-  Criterion: criar chamado da mesa via `services/`; sem confirmação a tela permanece em estado vazio
+  Criterion: criar chamado da mesa via `services/`; sucesso e erro ficam visíveis, distintos um do outro
 
-  Files: `frontend/src/services/chamados.js`, botão na confirmação/cardápio (`.jsx`)
+  Files: `frontend/src/services/chamados.js`, `frontend/src/pages/MesaPage.jsx`, `frontend/src/pages/MesaConfirmadaPage.jsx`
 
   Verify: fluxo no navegador (chamar garçom com sucesso e com falha de rede) e `cd frontend && npm run build`
 
@@ -128,14 +128,13 @@
 
 | spec §3 feature | plan contract/entity | task IDs |
 |---|---|---|
-| Ver itens ativos | `services/cardapio.js` / CardapioPage | TASK-10 + TASK-11 |
+| Ver itens ativos | `services/cardapio.js` / MesaPage | TASK-10 + TASK-11 |
 | Esconder inativos | filter ativo em `services/cardapio.js` | TASK-10 + TASK-11 |
-| Loading/erro/vazio/sucesso do cardápio | Query states na CardapioPage | TASK-11 |
-| Carrinho local | CartProvider | TASK-20 + TASK-21 |
-| Estado vazio do carrinho | CartProvider | TASK-21 |
-| Enviar pedido mesa | insert em `services/pedidos.js` | TASK-30 + TASK-31 |
+| Loading/erro/vazio/sucesso do cardápio | Query states na MesaPage | TASK-11 |
+| Carrinho local | state em MesaPage + Carrinho | TASK-20 + TASK-21 |
+| Estado vazio do carrinho | Carrinho | TASK-21 |
+| Enviar pedido mesa | insert em `services/pedidosCliente.js` | TASK-30 + TASK-31 |
 | preco_unitario congelado | itens_pedido | TASK-31 |
 | Rejeitar carrinho vazio | validação no envio | TASK-30 |
 | Chamar garçom | insert em `services/chamados.js` | TASK-40 |
-| Estado vazio do chamado | `services/chamados.js` + UI | TASK-40 |
-| Confirmar chamado | UI feedback | TASK-40 |
+| Confirmar chamado | MesaPage / MesaConfirmadaPage | TASK-40 |

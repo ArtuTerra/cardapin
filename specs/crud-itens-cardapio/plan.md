@@ -5,7 +5,7 @@
 - **Frontend:** React + Vite + Tailwind + TanStack Query
 - **Backend / API:** Supabase JS
 - **Database:** `itens_cardapio`
-- **Authentication:** AdminRoute + RLS `meu_perfil() = 'admin'`
+- **Authentication:** RotaAdmin + RLS `is_admin()`
 - **Hosting:** Vercel
 - **Test runner (unit):** Vitest
 - **Test runner (E2E):** nenhum no MVP
@@ -26,20 +26,21 @@
 - `insert` / `update` / `delete` (ou update `ativo`)
 
 **Frontend:**
-- `<ItensListPage>` — tabela/lista + ações
-- `<ItemFormPage>` — create/edit
-- `useItensQuery` / `useItemMutation` — hooks Query
+- `<AdminItensPage>` — lista + ações (`/admin/itens`)
+- `<AdminItemFormPage>` — o mesmo form cria e edita (`/admin/itens/novo` e `/admin/itens/:id`)
+- `<FormItem>` — campos controlados
+- `useQuery` / `useMutation` em `services/itens.js`
 
 ## 4. External dependencies
 
 - **@tanstack/react-query** — cache da lista. Fallback: refetch manual.
-- **react-hook-form** (opcional) — se a turma já usar; senão form controlado simples.
+- Formulário controlado no React. Sem biblioteca de formulário.
 
 ## 5. Technical risks and mitigations
 
 - **Risk:** admin apaga item referenciado em `itens_pedido`. **Mitigation:** preferir `ativo=false`; FK ON DELETE RESTRICT.
 - **Risk:** preço com vírgula/pt-BR. **Mitigation:** parse normalizado para `numeric`.
-- **Risk:** UI admin acessível sem RLS. **Mitigation:** políticas SQL + AdminRoute.
+- **Risk:** UI admin acessível sem RLS. **Mitigation:** políticas SQL + RotaAdmin.
 
 ## 6. Build order
 

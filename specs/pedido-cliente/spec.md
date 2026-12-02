@@ -46,7 +46,7 @@ O cliente na mesa consulta o cardápio ativo, monta e envia um pedido e pode cha
 **Módulo Chamado:**
 - O usuário pode criar um chamado de garçom para a mesa.
 - O sistema confirma que o chamado foi registrado.
-- O sistema mostra o estado **vazio** enquanto não há confirmação de chamado, distinto de loading, erro e sucesso.
+- Antes do clique não há mensagem de sucesso; depois do insert a tela confirma; se falhar, mostra erro.
 
 ---
 

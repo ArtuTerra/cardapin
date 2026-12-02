@@ -16,7 +16,7 @@
 
   Criterion: `spec.md §3 → calcula espera a partir de created_at`
 
-  Files: `frontend/src/lib/formatTempoEspera.js`
+  Files: `frontend/src/pages/EquipePage.jsx`
 
   Verify: fluxo no navegador com um pedido pendente (tempo legível). `cd frontend && npm run build`. Vitest não é obrigatório.
 
@@ -28,7 +28,7 @@
 
   Criterion: igual TASK-10; sem pendência não há tempo a exibir (estado vazio)
 
-  Files: `frontend/src/lib/formatTempoEspera.js`
+  Files: `frontend/src/pages/EquipePage.jsx`, `frontend/src/pages/ChamadosPage.jsx`
 
   Verify: fluxo no navegador (fila com pedido e fila sem pedido) e `cd frontend && npm run build`
 
@@ -42,19 +42,19 @@
 
   Criterion: listar pendentes com tempo
 
-  Files: `frontend/src/services/pedidos.js`
+  Files: `frontend/src/services/fila.js`
 
   Verify: fluxo no navegador em `/equipe` com dois pedidos pendentes. `cd frontend && npm run build`. Vitest não é obrigatório.
 
-  Done when: o mais antigo aparece primeiro e os dados vêm de `services/pedidos.js`; build exit 0
+  Done when: o mais antigo aparece primeiro e os dados vêm de `services/fila.js`; build exit 0
 
   Evidence:
 
-- [ ] TASK-21 — 🟢 **FilaPedidosPage + polling**
+- [ ] TASK-21 — 🟢 **EquipePage + polling**
 
   Criterion: lista + loading, erro, vazio e sucesso + refetchInterval
 
-  Files: `frontend/src/pages/equipe/FilaPedidosPage.jsx`, `frontend/src/services/pedidos.js`
+  Files: `frontend/src/pages/EquipePage.jsx`, `frontend/src/components/CartaoPedido.jsx`, `frontend/src/services/fila.js`
 
   Verify: fluxo no navegador (loading, erro, fila vazia e fila com pedidos) e `cd frontend && npm run build`
 
@@ -72,7 +72,7 @@
 
   Criterion: ajustar qtd; marcar atendido; ambas via `services/`
 
-  Files: `frontend/src/pages/equipe/FilaPedidosPage.jsx`, `frontend/src/services/pedidos.js`
+  Files: `frontend/src/pages/EquipePage.jsx`, `frontend/src/services/fila.js`
 
   Verify: fluxo no navegador (alterar quantidade e marcar atendido) e `cd frontend && npm run build`
 
@@ -86,7 +86,7 @@
 
   Criterion: listar/atender chamados pendentes via `services/`; consulta sem pendência é estado vazio
 
-  Files: `frontend/src/pages/equipe/ChamadosPage.jsx`, `frontend/src/services/chamados.js`
+  Files: `frontend/src/pages/ChamadosPage.jsx`, `frontend/src/components/CartaoChamado.jsx`, `frontend/src/services/fila.js`
 
   Verify: fluxo no navegador (lista vazia, lista com chamado e marcar atendido) e `cd frontend && npm run build`
 
@@ -100,14 +100,14 @@
 
 | spec §3 feature | plan contract/entity | task IDs |
 |---|---|---|
-| Listar pedidos pendentes + tempo | `services/pedidos.js` / FilaPedidosPage | TASK-20 + TASK-21 |
+| Listar pedidos pendentes + tempo | `services/fila.js` / EquipePage | TASK-20 + TASK-21 |
 | Atualizar periodicamente | refetchInterval | TASK-21 |
-| Ajustar quantidade | update em `services/pedidos.js` | TASK-30 |
-| Marcar pedido atendido | update `pedidos.status` em `services/pedidos.js` | TASK-30 |
-| Loading/erro/vazio/sucesso da fila | Query states na FilaPedidosPage | TASK-21 |
-| Listar chamados pendentes | `services/chamados.js` / ChamadosPage | TASK-40 |
+| Ajustar quantidade | update em `services/fila.js` | TASK-30 |
+| Marcar pedido atendido | update `pedidos.status` em `services/fila.js` | TASK-30 |
+| Loading/erro/vazio/sucesso da fila | Query states na EquipePage | TASK-21 |
+| Listar chamados pendentes | `services/fila.js` / ChamadosPage | TASK-40 |
 | Estado vazio dos chamados | ChamadosPage | TASK-40 |
-| Atender chamado | update em `services/chamados.js` | TASK-40 |
-| Calcular espera | formatTempoEspera.js | TASK-10 + TASK-11 |
-| Estado vazio do tempo | formatTempoEspera.js / fila sem pendência | TASK-11 + TASK-21 |
+| Atender chamado | update em `services/fila.js` | TASK-40 |
+| Calcular espera | textoEspera na EquipePage e na ChamadosPage | TASK-10 + TASK-11 |
+| Estado vazio do tempo | fila sem pendência | TASK-11 + TASK-21 |
 | Destacar espera longa (opcional) | CSS/condicional | TASK-21 |

@@ -36,7 +36,7 @@
 
   Criterion: docs/03 + docs/04 refletidos em SQL; `profiles.role` com `admin` | `usuario`
 
-  Files: `database/001_profiles.sql`, `database/seed.sql`
+  Files: `database/schema.sql`
 
   Verify: revisão do SQL (e apply no Supabase na aula)
 

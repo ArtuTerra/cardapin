@@ -14,7 +14,7 @@
 
   Criterion: docs/03 e docs/04
 
-  Files: `database/002_itens_cardapio.sql`
+  Files: `database/schema.sql`
 
   Verify: revisão SQL + apply no projeto Supabase
 
@@ -44,7 +44,7 @@
 
   Criterion: lista com loading, erro, vazio e sucesso
 
-  Files: `frontend/src/pages/admin/ItensListPage.jsx`, `frontend/src/services/itens.js`
+  Files: `frontend/src/pages/AdminItensPage.jsx`, `frontend/src/services/itens.js`
 
   Verify: fluxo no navegador (loading, erro, lista vazia e lista com itens) e `cd frontend && npm run build`
 
@@ -58,7 +58,7 @@
 
   Criterion: `spec.md §3 → valida nome e preço ≥ 0`
 
-  Files: `frontend/src/lib/itemValidation.js`
+  Files: `frontend/src/components/FormItem.jsx`, `frontend/src/pages/AdminItemFormPage.jsx`
 
   Verify: fluxo no navegador no formulário (nome vazio e preço inválido). `cd frontend && npm run build`. Vitest não é obrigatório.
 
@@ -68,9 +68,9 @@
 
 - [ ] TASK-21 — 🟢 **Implementar form create/edit + mutations**
 
-  Criterion: criar/editar item; criação abre em estado vazio; gravar passa por `services/`
+  Criterion: criar/editar item no mesmo formulário; gravar passa por `services/`
 
-  Files: `frontend/src/pages/admin/ItemFormPage.jsx`, `frontend/src/services/itens.js`
+  Files: `frontend/src/pages/AdminItemFormPage.jsx`, `frontend/src/components/FormItem.jsx`, `frontend/src/services/itens.js`
 
   Verify: fluxo no navegador (criar e editar) e `cd frontend && npm run build`
 
@@ -84,7 +84,7 @@
 
   Criterion: marcar inativo; lista sem itens permanece estado vazio
 
-  Files: `frontend/src/pages/admin/ItensListPage.jsx`, `frontend/src/services/itens.js`
+  Files: `frontend/src/pages/AdminItensPage.jsx`, `frontend/src/services/itens.js`
 
   Verify: fluxo no navegador (inativar um item) e `cd frontend && npm run build`
 
@@ -98,12 +98,11 @@
 
 | spec §3 feature | plan contract/entity | task IDs |
 |---|---|---|
-| Listar itens | `services/itens.js` / ItensListPage | TASK-10 + TASK-11 |
-| Loading/erro/vazio/sucesso da lista | Query states na ItensListPage | TASK-11 |
-| Criar item | insert em `services/itens.js` + ItemFormPage | TASK-20 + TASK-21 |
-| Editar item | update em `services/itens.js` + ItemFormPage | TASK-21 |
-| Estado vazio do formulário de criação | ItemFormPage | TASK-21 |
-| Validar nome/preço | itemValidation.js | TASK-20 + TASK-21 |
+| Listar itens | `services/itens.js` / AdminItensPage | TASK-10 + TASK-11 |
+| Loading/erro/vazio/sucesso da lista | Query states na AdminItensPage | TASK-11 |
+| Criar item | insert em `services/itens.js` + AdminItemFormPage | TASK-20 + TASK-21 |
+| Editar item | update em `services/itens.js` + AdminItemFormPage | TASK-21 |
+| Validar nome/preço | FormItem | TASK-20 + TASK-21 |
 | Inativar item | update ativo em `services/itens.js` | TASK-30 |
-| Estado vazio ao inativar/excluir | ItensListPage | TASK-30 |
+| Estado vazio ao inativar/excluir | AdminItensPage | TASK-30 |
 | Excluir/inativar política | SQL RESTRICT + soft | TASK-01 + TASK-30 |

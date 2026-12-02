@@ -79,7 +79,7 @@ A equipe acompanha pedidos e chamados pendentes com tempo de espera, ajusta quan
 - **Frontend:** pages equipe + Query com `refetchInterval`
 - **Backend:** Supabase authenticated
 - **Database:** updates em pedidos/itens_pedido/chamados
-- **Authentication:** ProtectedRoute
+- **Authentication:** RotaPrivada
 - **Hosting:** Vercel
 
 ---
