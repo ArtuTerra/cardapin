@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-12-02 (21:00 America/Sao_Paulo)** · Autor: Arthur + agente · Status: **código do MVP integrado; falta validar no Supabase + polish QUA + deploy**
+> Última atualização: **2026-12-02 (20:30 America/Sao_Paulo)** · Autor: Arthur + agente · Status: **smoke test no Supabase ok; próximo é Impeccable (QUA) e deploy Vercel**
 
 ---
 
@@ -104,16 +104,15 @@ O HTML da aula é o **método** (ideia → deploy). O app de referência continu
 ### Banco
 
 - [x] `database/schema.sql` gerado (profiles, itens_cardapio, pedidos, itens_pedido, chamados, RLS, seed de cardápio)  
-- [ ] **Arthur ainda NÃO confirmou** execução no SQL Editor do Supabase  
-- [ ] Confirm email OFF (Auth → Email) — **manual**  
-- [ ] Promoção do 1º admin via SQL — **manual**, depois do 1º cadastro:
+- [x] Schema executado no projeto `twfpgjxtkpwhzfbsmwaf` (tabelas + seed). Faltou `GRANT` para `anon`/`authenticated` — aplicado **à mão** no SQL Editor em 2026-12-02. Ainda **não** está no arquivo `schema.sql`.  
+- [x] Confirm email OFF (`mailer_autoconfirm=true`)  
+- [x] 1º admin: Arthur Terra (`profiles.role = admin`), conferido na UI  
+- [ ] `GRANT` ainda precisa entrar no `schema.sql` antes de recriar o banco do zero:
 
 ```sql
-UPDATE public.profiles
-SET role = 'admin'
-WHERE id = (
-  SELECT id FROM auth.users WHERE email = 'seu-email@exemplo.com'
-);
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
 ```
 
 ### Frontend (código na integração)
@@ -163,16 +162,14 @@ Rotas: `/` → `/mesa/1` · `/mesa/:mesa` · `/mesa/:mesa/confirmado` · `/login
 
 ## 6. Onde paramos (cursor exato)
 
-**Última entrega:** branch `cursor/integracao-aula-aa6b` com o MVP de código unificado + PR #6 aberta contra `main`.
+**Última entrega:** smoke test manual em `http://localhost:5173` com a sessão admin de Arthur Terra (2026-12-02).
 
-**O que falta para o app “de verdade” no projeto do Arthur:**
+Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mostrou o pedido, quantidade foi para 2 e “Marcar atendido” esvaziou a fila; chamado atendido; CRUD criou “Água”, editou preço para R$ 4,50, desativou (anon deixou de ver) e excluiu. A mesa voltou aos 3 itens do seed. 404 em `/nao-existe`. Ficou no banco só o pedido e o chamado já atendidos da mesa 1.
 
-1. Confirmar se `database/schema.sql` já rodou no Supabase.  
-2. Confirm email **OFF**.  
-3. `.env` local com URL + publishable key.  
-4. 1º cadastro no `/login` → promover admin no SQL.  
-5. Smoke test: mesa → pedido → fila → chamado → CRUD.  
-6. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
+**O que falta:**
+
+1. Colar o `GRANT` no `database/schema.sql` (o banco vivo já tem).  
+2. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
 
 **Não inventar** regra de negócio nova. Fonte da verdade: PROMPT 2 + este handoff + `docs/03`–`06`.
 
@@ -206,7 +203,7 @@ Detalhe: `docs/03_modelo_dados.md`, `docs/04_permissoes.md`, `docs/05_telas_rota
 | 3 | `pedido-cliente` | SEG | implementado |
 | 4 | `fila-equipe` | QUA | implementado |
 
-Tasks dos `tasks.md` podem ainda aparecer parcialmente abertas (checklist didático); o código correspondente **já está** na branch de integração. Ao retomar, marque evidence / `[x]` só depois de smoke test com Supabase real.
+Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` continuam como checklist didático; não foram marcados nesta etapa.
 
 ---
 
@@ -217,7 +214,7 @@ Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Branch: cursor/integracao-aula-aa6b (PR https://github.com/ArtuTerra/cardapin/pull/6).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
-Código do MVP já está integrado. Próximo: confirmar schema.sql no Supabase + Confirm email OFF + .env + promoção admin + smoke test das rotas. Depois (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto.
+Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O GRANT de anon/authenticated foi aplicado no banco e ainda não está no schema.sql. Próximo (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto.
 ```
 
 ---
@@ -228,10 +225,11 @@ Código do MVP já está integrado. Próximo: confirmar schema.sql no Supabase +
 - [x] Documento orientador conferido (método ideia → deploy; app = Cardápio Digital)  
 - [x] Specs alinhadas (JS, services, role, rotas, estado vazio)  
 - [x] Código MVP na `cursor/integracao-aula-aa6b`  
-- [ ] Schema aplicado no Supabase? (Arthur confirma)  
-- [ ] Confirm email OFF + promoção do admin  
-- [ ] `.env` local preenchido  
-- [ ] Smoke test mesa / login / equipe / admin  
+- [x] Schema aplicado no Supabase (`twfpgjxtkpwhzfbsmwaf`) + `GRANT` manual  
+- [x] Confirm email OFF + admin Arthur Terra  
+- [x] `.env` local preenchido  
+- [x] Smoke test mesa / login / equipe / admin (2026-12-02)  
+- [ ] `GRANT` copiado para `database/schema.sql`  
 - [ ] Impeccable nas telas (QUA)  
 - [ ] Deploy Vercel (Root `frontend`, env `VITE_`, rewrite já no `vercel.json`) + Site URL / Redirect no Auth  
 
