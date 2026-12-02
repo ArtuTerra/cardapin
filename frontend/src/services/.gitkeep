@@ -1,0 +1,1 @@
+Único lugar que chama o Supabase. Se a API devolver erro, a função lança: if (error) throw error.
