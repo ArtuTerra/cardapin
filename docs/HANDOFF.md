@@ -82,6 +82,7 @@ cd frontend
 npm install
 cp .env.example .env
 # preencher VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY
+# projeto: twfpgjxtkpwhzfbsmwaf. O .env não vai no Git — em outra máquina, copie o arquivo à mão ou preencha de novo. Nunca use service_role.
 npm run dev
 ```
 
@@ -214,7 +215,7 @@ Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Branch: cursor/integracao-aula-aa6b (PR https://github.com/ArtuTerra/cardapin/pull/6).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
-Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O GRANT de anon/authenticated foi aplicado no banco e ainda não está no schema.sql. Próximo (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto.
+Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O GRANT de anon/authenticated já está no banco e ainda não está no schema.sql. Próximo passo: gravar esse GRANT em database/schema.sql. Depois (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
 
 ---
