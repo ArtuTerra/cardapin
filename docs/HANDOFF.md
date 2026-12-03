@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-12-02 (20:30 America/Sao_Paulo)** · Autor: Arthur + agente · Status: **smoke test no Supabase ok; próximo é Impeccable (QUA) e deploy Vercel**
+> Última atualização: **2026-12-03** · Autor: Arthur + agente · Status: **schema.sql roda inteiro (profiles antes de is_admin, GRANT no arquivo); próximo é Impeccable (QUA) e deploy Vercel**
 
 ---
 
@@ -105,16 +105,11 @@ O HTML da aula é o **método** (ideia → deploy). O app de referência continu
 ### Banco
 
 - [x] `database/schema.sql` gerado (profiles, itens_cardapio, pedidos, itens_pedido, chamados, RLS, seed de cardápio)  
-- [x] Schema executado no projeto `twfpgjxtkpwhzfbsmwaf` (tabelas + seed). Faltou `GRANT` para `anon`/`authenticated` — aplicado **à mão** no SQL Editor em 2026-12-02. Ainda **não** está no arquivo `schema.sql`.  
+- [x] O arquivo roda inteiro, numa execução só, num projeto limpo: `public.profiles` é criada antes de `public.is_admin()` (a função `LANGUAGE sql` lê a tabela na criação). Pode rodar de novo no banco que já existe.  
+- [x] `GRANT` de `anon` e `authenticated` está no `schema.sql` (USAGE no schema, DML nas tabelas, EXECUTE em `is_admin()`), depois das tabelas e da função. O RLS continua restringindo o acesso; nenhuma policy foi afrouxada.  
+- [x] Schema executado no projeto `twfpgjxtkpwhzfbsmwaf` (tabelas + seed). O `GRANT` que estava só no banco vivo (SQL Editor, 2026-12-02) agora também está no arquivo.  
 - [x] Confirm email OFF (`mailer_autoconfirm=true`)  
 - [x] 1º admin: Arthur Terra (`profiles.role = admin`), conferido na UI  
-- [ ] `GRANT` ainda precisa entrar no `schema.sql` antes de recriar o banco do zero:
-
-```sql
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
-```
 
 ### Frontend (código na integração)
 
@@ -169,8 +164,7 @@ Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mos
 
 **O que falta:**
 
-1. Colar o `GRANT` no `database/schema.sql` (o banco vivo já tem).  
-2. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
+1. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
 
 **Não inventar** regra de negócio nova. Fonte da verdade: PROMPT 2 + este handoff + `docs/03`–`06`.
 
@@ -215,7 +209,7 @@ Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Branch: cursor/integracao-aula-aa6b (PR https://github.com/ArtuTerra/cardapin/pull/6).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
-Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O GRANT de anon/authenticated já está no banco e ainda não está no schema.sql. Próximo passo: gravar esse GRANT em database/schema.sql. Depois (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
+Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O database/schema.sql roda inteiro num projeto limpo (profiles antes de is_admin) e já inclui o GRANT de anon/authenticated; o RLS segue valendo. Próximo passo (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
 
 ---
@@ -230,7 +224,7 @@ Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedi
 - [x] Confirm email OFF + admin Arthur Terra  
 - [x] `.env` local preenchido  
 - [x] Smoke test mesa / login / equipe / admin (2026-12-02)  
-- [ ] `GRANT` copiado para `database/schema.sql`  
+- [x] `GRANT` gravado em `database/schema.sql` (arquivo inteiro roda de uma vez; RLS inalterado)  
 - [ ] Impeccable nas telas (QUA)  
 - [ ] Deploy Vercel (Root `frontend`, env `VITE_`, rewrite já no `vercel.json`) + Site URL / Redirect no Auth  
 
