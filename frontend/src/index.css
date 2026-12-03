@@ -1,2 +1,108 @@
-/* Tailwind v4: este import liga as classes (min-h-screen, text-lg, …) ao CSS final. */
-@import 'tailwindcss';
+/* Tailwind v4: tokens do restaurante e o CSS das telas. */
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, serif;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --color-mesa: #e4d0b4;
+  --color-papel: #f6eadb;
+  --color-tinta: #1c1410;
+  --color-oliva: #3f4f3a;
+  --color-terracota: #9a3f2f;
+}
+
+html {
+  color-scheme: light;
+  background-color: var(--color-mesa);
+  scrollbar-color: var(--color-oliva) var(--color-mesa);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background-color: var(--color-mesa);
+  color: var(--color-tinta);
+  line-height: 1.5;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+::selection {
+  background-color: var(--color-oliva);
+  color: var(--color-papel);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+input,
+textarea {
+  caret-color: var(--color-oliva);
+}
+
+::placeholder {
+  color: #5c4a3c;
+  opacity: 1;
+}
+
+.rotulo {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.campo {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--color-tinta) 28%, transparent);
+  border-radius: 12px;
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+.btn-acao,
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-acao {
+  border: 0;
+  background-color: var(--color-oliva);
+  color: var(--color-papel);
+  transition: background-color 160ms ease-out;
+}
+
+.btn-acao:hover {
+  background-color: color-mix(in srgb, var(--color-oliva) 82%, black);
+}
+
+.btn-secundario {
+  border: 1px solid color-mix(in srgb, var(--color-tinta) 28%, transparent);
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+.btn-acao:disabled,
+.btn-secundario:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

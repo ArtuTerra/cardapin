@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-11-30** · Autor da sessão: Arthur + agente · Status: **scaffold do frontend pronto; aguarda OK**
+> Última atualização: **2026-12-03** · Autor: Arthur + agente · Status: **schema.sql roda inteiro (profiles antes de is_admin, GRANT no arquivo); próximo é Impeccable (QUA) e deploy Vercel**
 
 ---
 
@@ -21,7 +21,7 @@ Fora de escopo: PWA, pagamento, entregas, avaliações, relatórios.
 
 1. Ler **nesta ordem**: este handoff → `docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md` → `docs/CONTEXTO.md` → `specs/INDEX.md`.  
 2. Responder em **português do Brasil**.  
-3. **Uma etapa por vez**; ao fim: o que fez, conceito da disciplina, como testar, commit sugerido → **esperar "OK"**.  
+3. **Uma etapa por vez**; ao fim: o que fez, conceito da disciplina, como testar, commit sugerido → **esperar "OK"** (exceto se Arthur pedir modo auto / paralelizar).  
 4. Na dúvida de regra de negócio: **perguntar**, não inventar. Código simples, explicável pelo aluno.  
 5. Stack do PROMPT 2: **não trocar sem perguntar**.
 
@@ -48,7 +48,7 @@ Direção visual: `docs/design.md`.
 | Auth | `AuthContext` + `onAuthStateChange` com cleanup |
 | Env | `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` (nunca `service_role`) |
 | Perfis | `profiles.role`: `admin` \| `usuario` (cadastro nasce `usuario`) |
-| RLS | `is_admin()` SECURITY DEFINER; RLS em todas as tabelas |
+| RLS | `is_admin()` SECURITY DEFINER; RLS em **todas** as tabelas |
 | Deploy | Vercel Root = `frontend` + `vercel.json` rewrite SPA |
 | Proibido | Redux, lib de componentes pronta, axios, backend próprio |
 
@@ -56,104 +56,178 @@ Windows + terminal VS Code/Cursor.
 
 ---
 
-## 4. O que JÁ está pronto
+## 4. Branch e PR atuais (ler primeiro)
+
+| Item | Valor |
+|------|--------|
+| Branch para testar | **`cursor/integracao-aula-aa6b`** |
+| Base | `main` |
+| PR única aberta | https://github.com/ArtuTerra/cardapin/pull/6 |
+| PRs antigas | #2–#5 **fechadas** (conteúdo já mergeado nesta integração) |
+
+Branches de feature que alimentaram a integração (já no histórico):
+
+- `cursor/auth-rotas-layout-aa6b` — sessão, rotas, layout, stubs iniciais, deps, `vercel.json`  
+- `cursor/pedido-mesa-aa6b` — cardápio / carrinho / pedido / chamado  
+- `cursor/fila-equipe-aa6b` — fila + chamados da equipe  
+- `cursor/crud-itens-aa6b` — CRUD admin  
+- `cursor/alinhar-specs-aula-aa6b` — specs/handoff alinhados ao documento da aula  
+
+Checkout local:
+
+```bash
+git fetch origin
+git checkout cursor/integracao-aula-aa6b
+cd frontend
+npm install
+cp .env.example .env
+# preencher VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY
+# projeto: twfpgjxtkpwhzfbsmwaf. O .env não vai no Git — em outra máquina, copie o arquivo à mão ou preencha de novo. Nunca use service_role.
+npm run dev
+```
+
+`npm run build` já passou nesta branch.
+
+---
+
+## 5. O que JÁ está pronto
 
 ### Documentação
 
 - [x] Concepção (PROMPT 1) → `docs/01`–`06`, `docs/CONTEXTO.md`  
-- [x] Specs SDD (4 features) em `specs/*/intent|spec|plan|tasks.md` + `specs/INDEX.md`  
-- [x] Skill SDD do projeto  
-- [x] PROMPT 2 alinhado nos docs principais (`role`, JS, `services/`, publishable key)  
-- [x] `docs/design.md` (direção Impeccable)  
-- [x] Impeccable instalado  
+- [x] Specs SDD (4 features) + `specs/INDEX.md`  
+- [x] `docs/PROMPT_2_*.md`, `docs/design.md`, skill SDD, Impeccable instalado  
+- [x] Documento orientador conferido em **2026-12-02**: `docs/Documento_Orientador_Aulas_Praticas_Segunda_Quarta.html`  
+- [x] Specs alinhadas: JS `.jsx`, `services/`, `profiles.role`, `RotaPrivada`/`RotaAdmin`, estado **vazio**, verificação manual (sem Vitest obrigatório)
+
+O HTML da aula é o **método** (ideia → deploy). O app de referência continua o **Cardápio Digital**. Nenhuma entidade nova. RLS em todas as tabelas (PROMPT 2), mesmo o HTML genérico dizer “RLS quando necessário”.
 
 ### Banco
 
-- [x] `database/schema.sql` **gerado e explicado ao Arthur**  
-- [ ] **Arthur ainda NÃO confirmou execução** no SQL Editor do Supabase  
-- [ ] Confirm email ainda não verificado como OFF no projeto Supabase  
-- [ ] Admin ainda não promovido (só depois do 1º cadastro no app)
+- [x] `database/schema.sql` gerado (profiles, itens_cardapio, pedidos, itens_pedido, chamados, RLS, seed de cardápio)  
+- [x] O arquivo roda inteiro, numa execução só, num projeto limpo: `public.profiles` é criada antes de `public.is_admin()` (a função `LANGUAGE sql` lê a tabela na criação). Pode rodar de novo no banco que já existe.  
+- [x] `GRANT` de `anon` e `authenticated` está no `schema.sql` (USAGE no schema, DML nas tabelas, EXECUTE em `is_admin()`), depois das tabelas e da função. O RLS continua restringindo o acesso; nenhuma policy foi afrouxada.  
+- [x] Schema executado no projeto `twfpgjxtkpwhzfbsmwaf` (tabelas + seed). O `GRANT` que estava só no banco vivo (SQL Editor, 2026-12-02) agora também está no arquivo.  
+- [x] Confirm email OFF (`mailer_autoconfirm=true`)  
+- [x] 1º admin: Arthur Terra (`profiles.role = admin`), conferido na UI  
 
-### Frontend / Git / Deploy
+### Frontend (código na integração)
 
-- [x] App Vite scaffoldado em `frontend/`: JavaScript, Tailwind v4 (`@tailwindcss/vite`), pastas `components/ pages/ contexts/ services/ routes/`, `App.jsx`, `main.jsx`, `.env.example`  
-- [ ] Auth, rotas, layout e 404 **ainda não** (próxima micro-etapa, depois do OK)  
-- [ ] CRUD, fila, Impeccable, `vercel.json` e env na Vercel ainda não  
-- [ ] `.gitignore` cobre `node_modules`, `dist` e `.env`  
+- [x] Vite JS + Tailwind v4 + pastas do PROMPT 2  
+- [x] `.env.example` com as duas `VITE_`  
+- [x] `services/supabase.js` (`exigirSupabase`, só chave pública)  
+- [x] Auth: `services/auth.js` + `contexts/AuthContext.jsx` + `LoginPage`  
+- [x] `RotaPrivada`, `RotaAdmin`, `LayoutEquipe`, `NaoEncontrada`, `App.jsx` rotas  
+- [x] Mesa: `MesaPage`, `MesaConfirmadaPage`, `ItemCardapio`, `Carrinho` + services `cardapio` / `pedidosCliente` / `chamados`  
+- [x] Fila: `EquipePage`, `ChamadosPage`, `CartaoPedido`, `CartaoChamado` + `services/fila.js`  
+- [x] CRUD: `AdminItensPage`, `AdminItemFormPage`, `FormItem` + `services/itens.js`  
+- [x] TanStack Query (`retry: 1`), `vercel.json` rewrite SPA  
+- [x] Tokens visuais iniciais (Fraunces / Source Sans 3, cores do `design.md`)  
+
+### Git / Deploy
+
+- [x] `.gitignore` cobre `node_modules`, `dist`, `.env`  
+- [x] `frontend/vercel.json` presente  
+- [ ] Conta Vercel / env no painel / domínio no Auth do Supabase — **ainda não**  
+- [ ] Passada Impeccable fina nas telas (aula QUA) — **ainda não**
+
+### Mapa de arquivos do app
+
+```text
+frontend/src/
+  App.jsx  main.jsx  index.css
+  contexts/AuthContext.jsx
+  routes/RotaPrivada.jsx  RotaAdmin.jsx
+  services/
+    supabase.js  auth.js  itens.js
+    cardapio.js  pedidosCliente.js  chamados.js  fila.js
+  pages/
+    LoginPage.jsx  NaoEncontrada.jsx
+    MesaPage.jsx  MesaConfirmadaPage.jsx
+    EquipePage.jsx  ChamadosPage.jsx
+    AdminItensPage.jsx  AdminItemFormPage.jsx
+  components/
+    LayoutEquipe.jsx  EstadoRemoto.jsx
+    ItemCardapio.jsx  Carrinho.jsx  FormItem.jsx
+    CartaoPedido.jsx  CartaoChamado.jsx
+```
+
+Rotas: `/` → `/mesa/1` · `/mesa/:mesa` · `/mesa/:mesa/confirmado` · `/login` · `/equipe` · `/equipe/chamados` · `/admin/itens` · `/admin/itens/novo` · `/admin/itens/:id` · `*`.
 
 ---
 
-## 5. Onde paramos (cursor exato)
+## 6. Onde paramos (cursor exato)
 
-**Última etapa concluída:** scaffold do frontend (itens 3 e 4 abaixo). **Parar e esperar o OK do Arthur.**  
-**Schema no Supabase:** ainda **não confirmado** (o agente de nuvem não pergunta no meio da etapa).
+**Última entrega:** smoke test manual em `http://localhost:5173` com a sessão admin de Arthur Terra (2026-12-02).
 
-Itens desta micro-etapa:
+Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mostrou o pedido, quantidade foi para 2 e “Marcar atendido” esvaziou a fila; chamado atendido; CRUD criou “Água”, editou preço para R$ 4,50, desativou (anon deixou de ver) e excluiu. A mesa voltou aos 3 itens do seed. 404 em `/nao-existe`. Ficou no banco só o pedido e o chamado já atendidos da mesa 1.
 
-1. Confirmar se o `schema.sql` já foi rodado no Supabase — **pendente; Arthur confirma no OK.**  
-2. Se ainda não: Confirm email OFF + promoção admin depois do 1º user — **lembrar de novo no relatório.**  
-3. Scaffold Vite **JS** em `frontend/` + Tailwind v4 + pastas — **feito.**  
-4. `.env.example` com as duas vars `VITE_` — **feito.**  
-5. Auth/rotas/layout **não** entram neste passo. CRUD e fila também não.
+**O que falta:**
 
-**Próxima micro-etapa (só depois do OK):** base de auth, rotas e layout (`AuthContext`, `services/`, `RotaPrivada`, `RotaAdmin`, `Outlet`, 404). Uma etapa por vez.
+1. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
 
-Ordem das aulas (PROMPT 2):
+**Não inventar** regra de negócio nova. Fonte da verdade: PROMPT 2 + este handoff + `docs/03`–`06`.
 
-- **SEG:** banco, auth, rotas e layout  
-- **QUA:** CRUD, estados Loading/Erro/Vazio/Sucesso, Impeccable, GitHub, Vercel  
+Ordem das aulas:
+
+- **SEG:** banco, auth, rotas, layout, mesa/pedido, base CRUD  
+- **QUA:** estados Loading/Erro/Vazio/Sucesso revisados, Impeccable, GitHub, Vercel  
 
 ---
 
-## 6. Domínio (resumo rápido)
+## 7. Domínio (resumo)
 
 | Tabela | Papel |
 |--------|--------|
 | `profiles` | `id`, `nome`, `role`; trigger no signup; role imutável pelo cliente |
 | `itens_cardapio` | CRUD admin; anon só `ativo = true` |
-| `pedidos` | mesa + status pendente/atendido |
+| `pedidos` | mesa + status `pendente`/`atendido` |
 | `itens_pedido` | 1:N; `quantidade` ajustável; `preco_unitario` histórico |
 | `chamados` | chamar garçom |
 
-Rotas previstas: `/mesa/:mesa`, `/login`, `/equipe`, `/equipe/chamados`, `/admin/itens`, 404.  
-Detalhe: `docs/05_telas_rotas.md`, `docs/04_permissoes.md`.
+Detalhe: `docs/03_modelo_dados.md`, `docs/04_permissoes.md`, `docs/05_telas_rotas.md`.
 
 ---
 
-## 7. Specs e ordem de implementação
+## 8. Specs
 
-| Ordem | Slug | Aula | Status tasks |
-|-------|------|------|----------------|
-| 1 | `auth-perfis` | SEG | not started (plan já alinhado ao PROMPT 2) |
-| 2 | `crud-itens-cardapio` | SEG/QUA | not started — alguns paths ainda citam `.tsx`/Vitest (atualizar ao implementar) |
-| 3 | `pedido-cliente` | SEG | not started — idem drift TS |
-| 4 | `fila-equipe` | QUA | not started — idem drift TS |
+| Ordem | Slug | Aula | Código na integração |
+|-------|------|------|----------------------|
+| 1 | `auth-perfis` | SEG | implementado |
+| 2 | `crud-itens-cardapio` | SEG/QUA | implementado |
+| 3 | `pedido-cliente` | SEG | implementado |
+| 4 | `fila-equipe` | QUA | implementado |
 
-**Nota de drift:** specs antigas ainda podem falar `perfil`, TypeScript, Vitest ou `ProtectedRoute`. **Fonte da verdade = PROMPT 2 + este handoff + `docs/03`–`06`.** Ao tocar uma feature, alinhe o `tasks.md` para `.jsx` / `RotaPrivada` / `services/`.
+Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` continuam como checklist didático; não foram marcados nesta etapa.
 
 ---
 
-## 8. Prompt de retomada (copiar e colar)
+## 9. Prompt de retomada (copiar e colar)
 
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
+Branch: cursor/integracao-aula-aa6b (PR https://github.com/ArtuTerra/cardapin/pull/6).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
-Respeite: uma etapa por vez, JS sem TS, Tailwind v4, services/, role em profiles, esperar meu OK.
-Próximo: com meu OK, base de auth/rotas/layout (AuthContext, services/, RotaPrivada, RotaAdmin, Outlet, 404). O schema.sql no Supabase segue sem confirmação.
+Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
+Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O database/schema.sql roda inteiro num projeto limpo (profiles antes de is_admin) e já inclui o GRANT de anon/authenticated; o RLS segue valendo. Próximo passo (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
 
 ---
 
-## 9. Checklist rápido ao retomar
+## 10. Checklist rápido ao retomar
 
 - [x] Li HANDOFF + PROMPT 2  
-- [ ] Schema já aplicado no Supabase? (sim/não — Arthur ainda não confirmou)  
-- [x] Scaffold `frontend/` JS + Tailwind v4  
-- [ ] AuthContext + services + RotaPrivada/RotaAdmin + layout/404  
-- [ ] Só então: CRUD / mesa / fila  
-- [ ] Impeccable nas telas na QUA  
-- [ ] `vercel.json` rewrite + env na Vercel  
+- [x] Documento orientador conferido (método ideia → deploy; app = Cardápio Digital)  
+- [x] Specs alinhadas (JS, services, role, rotas, estado vazio)  
+- [x] Código MVP na `cursor/integracao-aula-aa6b`  
+- [x] Schema aplicado no Supabase (`twfpgjxtkpwhzfbsmwaf`) + `GRANT` manual  
+- [x] Confirm email OFF + admin Arthur Terra  
+- [x] `.env` local preenchido  
+- [x] Smoke test mesa / login / equipe / admin (2026-12-02)  
+- [x] `GRANT` gravado em `database/schema.sql` (arquivo inteiro roda de uma vez; RLS inalterado)  
+- [ ] Impeccable nas telas (QUA)  
+- [ ] Deploy Vercel (Root `frontend`, env `VITE_`, rewrite já no `vercel.json`) + Site URL / Redirect no Auth  
 
 ---
 
-*Arquivo de handoff — atualize a data e a seção 4/5 quando avançar uma etapa.*
+*Arquivo de handoff — atualize a data e as seções 4–6 e 10 quando avançar uma etapa.*

@@ -1,17 +1,40 @@
-// Componente raiz. Na próxima etapa ele só escolhe a rota (React Router + Outlet).
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import LayoutEquipe from './components/LayoutEquipe.jsx'
+import { AuthProvider } from './contexts/AuthContext.jsx'
+import AdminItemFormPage from './pages/AdminItemFormPage.jsx'
+import AdminItensPage from './pages/AdminItensPage.jsx'
+import ChamadosPage from './pages/ChamadosPage.jsx'
+import EquipePage from './pages/EquipePage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import MesaConfirmadaPage from './pages/MesaConfirmadaPage.jsx'
+import MesaPage from './pages/MesaPage.jsx'
+import NaoEncontrada from './pages/NaoEncontrada.jsx'
+import RotaAdmin from './routes/RotaAdmin.jsx'
+import RotaPrivada from './routes/RotaPrivada.jsx'
+
 export default function App() {
   return (
-    <main className="min-h-screen bg-amber-50 text-stone-900">
-      <div className="mx-auto max-w-lg px-6 py-16">
-        <p className="text-sm font-medium tracking-wide text-stone-600 uppercase">
-          Front-end · scaffold
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold">Cardápio Digital</h1>
-        <p className="mt-4 text-lg leading-relaxed">
-          A base do app está pronta: Vite, React e Tailwind. Login, rotas e
-          layout entram na próxima etapa.
-        </p>
-      </div>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Navigate to="/mesa/1" replace />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/mesa/:mesa" element={<MesaPage />} />
+          <Route path="/mesa/:mesa/confirmado" element={<MesaConfirmadaPage />} />
+          <Route element={<RotaPrivada />}>
+            <Route element={<LayoutEquipe />}>
+              <Route path="/equipe" element={<EquipePage />} />
+              <Route path="/equipe/chamados" element={<ChamadosPage />} />
+              <Route element={<RotaAdmin />}>
+                <Route path="/admin/itens" element={<AdminItensPage />} />
+                <Route path="/admin/itens/novo" element={<AdminItemFormPage />} />
+                <Route path="/admin/itens/:id" element={<AdminItemFormPage />} />
+              </Route>
+            </Route>
+          </Route>
+          <Route path="*" element={<NaoEncontrada />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

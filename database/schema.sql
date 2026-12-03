@@ -2,10 +2,18 @@
 -- Cardápio Digital — schema completo (Supabase)
 -- =============================================================================
 -- Como usar (SQL Editor do Supabase):
--- 1. Cole e execute este arquivo inteiro UMA vez num projeto limpo.
--- 2. Em Authentication → Providers → Email: desative "Confirm email" (aula).
--- 3. Cadastre-se pelo app (nasce role = 'usuario').
--- 4. Promova o primeiro admin (substitua o e-mail):
+-- 1. Cole e execute este arquivo inteiro de uma vez, num projeto limpo.
+--    public.profiles é criada antes de public.is_admin(): a função é
+--    LANGUAGE sql e o Postgres confere se a tabela existe já na criação.
+--    O arquivo é idempotente (CREATE ... IF NOT EXISTS, CREATE OR REPLACE,
+--    DROP POLICY/TRIGGER IF EXISTS) e pode rodar de novo no banco que já existe.
+-- 2. Depois de todas as tabelas e de is_admin(), o arquivo concede aos papéis
+--    anon e authenticated: USAGE no schema public, DML nas tabelas e EXECUTE
+--    em is_admin(). O GRANT não substitui o RLS. Sem policy, o comando
+--    continua negado. Nenhuma policy deste arquivo foi afrouxada.
+-- 3. Em Authentication → Providers → Email: desative "Confirm email" (aula).
+-- 4. Cadastre-se pelo app (nasce role = 'usuario').
+-- 5. Promova o primeiro admin (substitua o e-mail):
 --
 --    UPDATE public.profiles
 --    SET role = 'admin'
@@ -17,7 +25,20 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- 1) Função is_admin() — SECURITY DEFINER
+-- 1) profiles — 1:1 com auth.users
+-- role: 'admin' | 'usuario' (PROMPT 2). Cadastro sempre nasce 'usuario'.
+-- A tabela vem antes de is_admin(): a função SQL lê public.profiles.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+  nome text NOT NULL,
+  role text NOT NULL DEFAULT 'usuario'
+    CHECK (role IN ('admin', 'usuario')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- -----------------------------------------------------------------------------
+-- 2) Função is_admin() — SECURITY DEFINER
 -- Por quê: policies RLS precisam ler profiles sem cair em recursão de policy.
 -- search_path fixo evita hijack de schema.
 -- -----------------------------------------------------------------------------
@@ -35,18 +56,6 @@ AS $$
       AND role = 'admin'
   );
 $$;
-
--- -----------------------------------------------------------------------------
--- 2) profiles — 1:1 com auth.users
--- role: 'admin' | 'usuario' (PROMPT 2). Cadastro sempre nasce 'usuario'.
--- -----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
-  nome text NOT NULL,
-  role text NOT NULL DEFAULT 'usuario'
-    CHECK (role IN ('admin', 'usuario')),
-  created_at timestamptz NOT NULL DEFAULT now()
-);
 
 -- Trigger: ao cadastrar no Auth, cria o profile automaticamente
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -264,7 +273,17 @@ CREATE POLICY "chamados_update_auth"
   WITH CHECK (true);
 
 -- -----------------------------------------------------------------------------
--- 7) Seed opcional de cardápio (útil para testar a mesa antes do CRUD)
+-- 7) Privilégios de anon e authenticated
+-- Ficam depois de todas as tabelas e de is_admin().
+-- O GRANT libera o comando. O RLS acima decide a linha.
+-- Repetir estes GRANT não gera erro.
+-- -----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 8) Seed opcional de cardápio (útil para testar a mesa antes do CRUD)
 -- -----------------------------------------------------------------------------
 INSERT INTO public.itens_cardapio (nome, descricao, preco, ativo)
 SELECT * FROM (VALUES
