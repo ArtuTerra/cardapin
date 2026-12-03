@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import FormItem from '../components/FormItem.jsx'
@@ -29,15 +29,19 @@ export default function AdminItemFormPage() {
     enabled: editando,
   })
 
-  useEffect(() => {
-    if (!itemQuery.data) return
+  // O item da edição chega depois. Ajustar o state no render preenche o
+  // formulário quando itemQuery.data muda, sem um efeito extra.
+  const dadosItem = itemQuery.data
+  const [dadosAplicados, setDadosAplicados] = useState(null)
+  if (dadosItem && dadosItem !== dadosAplicados) {
+    setDadosAplicados(dadosItem)
     setValores({
-      nome: itemQuery.data.nome ?? '',
-      descricao: itemQuery.data.descricao ?? '',
-      preco: itemQuery.data.preco ?? '',
-      ativo: itemQuery.data.ativo !== false,
+      nome: dadosItem.nome ?? '',
+      descricao: dadosItem.descricao ?? '',
+      preco: dadosItem.preco ?? '',
+      ativo: dadosItem.ativo !== false,
     })
-  }, [itemQuery.data])
+  }
 
   // useMutation: INSERT ou UPDATE; em erro o form continua na tela
   const salvar = useMutation({
