@@ -188,18 +188,12 @@ CREATE POLICY "pedidos_select_auth"
   TO authenticated
   USING (true);
 
--- Mesa (anon) e equipe criam pedido pendente. Sem SELECT para anon:
--- o client manda o id e não usa RETURNING.
+-- Mesa (anon) e equipe podem criar pedido
 DROP POLICY IF EXISTS "pedidos_insert_all" ON public.pedidos;
-DROP POLICY IF EXISTS "pedidos_insert_mesa" ON public.pedidos;
-CREATE POLICY "pedidos_insert_mesa"
+CREATE POLICY "pedidos_insert_all"
   ON public.pedidos FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    mesa = btrim(mesa)
-    AND char_length(mesa) BETWEEN 1 AND 32
-    AND status = 'pendente'
-  );
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "pedidos_update_auth" ON public.pedidos;
 CREATE POLICY "pedidos_update_auth"
@@ -231,20 +225,10 @@ CREATE POLICY "itens_pedido_select_auth"
   USING (true);
 
 DROP POLICY IF EXISTS "itens_pedido_insert_all" ON public.itens_pedido;
-DROP POLICY IF EXISTS "itens_pedido_insert_cardapio_ativo" ON public.itens_pedido;
-CREATE POLICY "itens_pedido_insert_cardapio_ativo"
+CREATE POLICY "itens_pedido_insert_all"
   ON public.itens_pedido FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    quantidade > 0
-    AND preco_unitario >= 0
-    AND EXISTS (
-      SELECT 1
-      FROM public.itens_cardapio AS cardapio
-      WHERE cardapio.id = item_cardapio_id
-        AND cardapio.ativo = true
-    )
-  );
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "itens_pedido_update_auth" ON public.itens_pedido;
 CREATE POLICY "itens_pedido_update_auth"
@@ -276,15 +260,10 @@ CREATE POLICY "chamados_select_auth"
   USING (true);
 
 DROP POLICY IF EXISTS "chamados_insert_all" ON public.chamados;
-DROP POLICY IF EXISTS "chamados_insert_mesa" ON public.chamados;
-CREATE POLICY "chamados_insert_mesa"
+CREATE POLICY "chamados_insert_all"
   ON public.chamados FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    mesa = btrim(mesa)
-    AND char_length(mesa) BETWEEN 1 AND 32
-    AND status = 'pendente'
-  );
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "chamados_update_auth" ON public.chamados;
 CREATE POLICY "chamados_update_auth"

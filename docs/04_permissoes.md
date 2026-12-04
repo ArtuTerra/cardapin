@@ -35,7 +35,6 @@ Helper: função `public.is_admin()` com `SECURITY DEFINER` (lê `profiles.role`
 3. Front só com chave **publishable** (`VITE_SUPABASE_PUBLISHABLE_KEY`); nunca `service_role`.
 4. Promoção a admin: `UPDATE profiles SET role = 'admin' WHERE ...` no SQL Editor (lá `auth.uid()` é nulo e o trigger libera).
 5. Em sala: desativar confirmação de e-mail no Auth (limite de envio trava a turma).
-6. O anon insere `pedidos` e `chamados` com mesa preenchida (1–32, sem espaço nas pontas) e `status = 'pendente'`. `itens_pedido` só aponta para item `ativo`. O anon não faz SELECT nessas tabelas: o client não usa `INSERT ... RETURNING`.
 
 ## Por quê RLS e não só o front
 

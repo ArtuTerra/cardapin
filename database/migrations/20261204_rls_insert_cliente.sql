@@ -1,46 +1,33 @@
--- Cliente da mesa (anon) cria pedido e chamado.
--- Rode este arquivo no SQL Editor do projeto que já está no ar.
--- Não abre SELECT nem UPDATE para anon.
+-- Reaplica só as policies de INSERT que já estão em database/schema.sql.
+-- Elas existem no arquivo desde o primeiro commit (19c03a7, 2026-11-30).
+-- O commit 3dea807 não mudou essas policies: só criou profiles antes de
+-- is_admin() e gravou os GRANT. Não rode o schema.sql inteiro de novo.
 --
--- O app não usa INSERT ... RETURNING nessas tabelas: o anon não pode ler
--- a fila, e o Postgres recusa a linha nova quando o RETURNING não passa
--- na policy de SELECT ("new row violates row-level security policy").
--- Não existe tabela de mesas. Mesa válida = texto curto, já sem espaços.
+-- Este script não apaga linha e não dá DROP em tabela.
+-- Não abre SELECT nem UPDATE para anon. O SELECT continua só para
+-- authenticated. O app deixa de usar INSERT ... RETURNING por causa disso.
+--
+-- Se você chegou a criar as policies pedidos_insert_mesa,
+-- itens_pedido_insert_cardapio_ativo ou chamados_insert_mesa, elas saem
+-- aqui para não ficarem somadas (OR) com a policy do repositório.
 
 DROP POLICY IF EXISTS "pedidos_insert_all" ON public.pedidos;
 DROP POLICY IF EXISTS "pedidos_insert_mesa" ON public.pedidos;
-CREATE POLICY "pedidos_insert_mesa"
+CREATE POLICY "pedidos_insert_all"
   ON public.pedidos FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    mesa = btrim(mesa)
-    AND char_length(mesa) BETWEEN 1 AND 32
-    AND status = 'pendente'
-  );
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "itens_pedido_insert_all" ON public.itens_pedido;
 DROP POLICY IF EXISTS "itens_pedido_insert_cardapio_ativo" ON public.itens_pedido;
-CREATE POLICY "itens_pedido_insert_cardapio_ativo"
+CREATE POLICY "itens_pedido_insert_all"
   ON public.itens_pedido FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    quantidade > 0
-    AND preco_unitario >= 0
-    AND EXISTS (
-      SELECT 1
-      FROM public.itens_cardapio AS cardapio
-      WHERE cardapio.id = item_cardapio_id
-        AND cardapio.ativo = true
-    )
-  );
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "chamados_insert_all" ON public.chamados;
 DROP POLICY IF EXISTS "chamados_insert_mesa" ON public.chamados;
-CREATE POLICY "chamados_insert_mesa"
+CREATE POLICY "chamados_insert_all"
   ON public.chamados FOR INSERT
   TO anon, authenticated
-  WITH CHECK (
-    mesa = btrim(mesa)
-    AND char_length(mesa) BETWEEN 1 AND 32
-    AND status = 'pendente'
-  );
+  WITH CHECK (true);
