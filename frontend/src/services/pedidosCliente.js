@@ -7,17 +7,18 @@ export async function enviarPedido({ mesa, itens }) {
   }
 
   const supabase = exigirSupabase()
-  const { data: pedido, error } = await supabase
+  // O id nasce aqui. Sem .select(): o anon não tem policy de SELECT em pedidos,
+  // e o RETURNING seria recusado pelo RLS.
+  const pedidoId = crypto.randomUUID()
+  const { error } = await supabase
     .from('pedidos')
-    .insert({ mesa, status: 'pendente' })
-    .select('id')
-    .single()
+    .insert({ id: pedidoId, mesa, status: 'pendente' })
 
   if (error) throw error
 
   const { error: erroItens } = await supabase.from('itens_pedido').insert(
     itens.map((item) => ({
-      pedido_id: pedido.id,
+      pedido_id: pedidoId,
       item_cardapio_id: item.item_cardapio_id,
       quantidade: item.quantidade,
       preco_unitario: item.preco_unitario,
@@ -25,5 +26,5 @@ export async function enviarPedido({ mesa, itens }) {
   )
 
   if (erroItens) throw erroItens
-  return pedido
+  return { id: pedidoId }
 }

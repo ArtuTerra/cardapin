@@ -1,14 +1,12 @@
 import { exigirSupabase } from './supabase.js'
 
-// Só cria o chamado. A fila da equipe não entra aqui.
+// Só cria o chamado. Sem .select(): o anon não lê a fila, e o RETURNING
+// faria o Postgres recusar a linha (policy de SELECT).
 export async function criarChamado(mesa) {
   const supabase = exigirSupabase()
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('chamados')
     .insert({ mesa, status: 'pendente' })
-    .select('id')
-    .single()
 
   if (error) throw error
-  return data
 }

@@ -13,3 +13,5 @@ Arquivo único do PROMPT 2:
 
 Modelo: [`docs/03_modelo_dados.md`](../docs/03_modelo_dados.md)  
 Permissões: [`docs/04_permissoes.md`](../docs/04_permissoes.md)
+
+No projeto que já rodou o `schema.sql`, execute também [`migrations/20261204_rls_insert_cliente.sql`](migrations/20261204_rls_insert_cliente.sql). Ele troca o INSERT aberto de `pedidos`, `itens_pedido` e `chamados` por uma policy de mesa válida e item ativo. Não cria SELECT para o anon.
