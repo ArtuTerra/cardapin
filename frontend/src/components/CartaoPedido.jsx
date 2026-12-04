@@ -15,9 +15,15 @@ function ItemPedido({ item, onSalvarQuantidade, salvando }) {
   const campoId = `qtd-${item.id}`
   const [qtd, setQtd] = useState(String(item.quantidade ?? ''))
 
-  function salvar(event) {
+  async function salvar(event) {
     event.preventDefault()
-    onSalvarQuantidade(item.id, Number(qtd))
+    const anterior = String(item.quantidade ?? '')
+    try {
+      await onSalvarQuantidade(item.id, Number(qtd))
+    } catch {
+      // A página avisa o erro. O campo volta ao valor que o servidor ainda tem.
+      setQtd(anterior)
+    }
   }
 
   return (

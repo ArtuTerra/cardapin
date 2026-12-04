@@ -21,7 +21,7 @@
 
 | Slug | Vision (1 line) | Status | Key stack | Related specs |
 |------|-----------------|--------|-----------|---------------|
-| `auth-perfis` | Login da equipe/admin com perfil em `profiles` | not started | React + Supabase Auth | `crud-itens-cardapio`, `fila-equipe` |
-| `crud-itens-cardapio` | Admin gerencia itens e preços do cardápio | not started | React + Supabase + RLS | `auth-perfis`, `pedido-cliente` |
-| `pedido-cliente` | Cliente vê cardápio, pede e chama garçom sem login | not started | React + TanStack Query | `crud-itens-cardapio`, `fila-equipe` |
-| `fila-equipe` | Equipe prioriza pedidos/chamados pelo tempo de espera | not started | React + Supabase | `auth-perfis`, `pedido-cliente` |
+| `auth-perfis` | Login da equipe/admin com perfil em `profiles` | implemented | React + Supabase Auth | `crud-itens-cardapio`, `fila-equipe` |
+| `crud-itens-cardapio` | Admin gerencia itens e preços do cardápio | implemented | React + Supabase + RLS | `auth-perfis`, `pedido-cliente` |
+| `pedido-cliente` | Cliente vê cardápio, pede e chama garçom sem login | implemented | React + TanStack Query | `crud-itens-cardapio`, `fila-equipe` |
+| `fila-equipe` | Equipe prioriza pedidos/chamados pelo tempo de espera | implemented | React + Supabase | `auth-perfis`, `pedido-cliente` |

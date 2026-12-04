@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-12-03** · Autor: Arthur + agente · Status: **schema.sql roda inteiro (profiles antes de is_admin, GRANT no arquivo); próximo é Impeccable (QUA) e deploy Vercel**
+> Última atualização: **2026-12-04** · Autor: Arthur + agente · Status: **MVP no `main` (PR #6). Branch `cursor/demo-deploy-pronto-2bce`: fallback SPA, env só `VITE_`, quantidade da fila volta se o save falhar. Falta o dono publicar o host e ajustar o Auth. Polish Impeccable fica para depois.**
 
 ---
 
@@ -60,10 +60,11 @@ Windows + terminal VS Code/Cursor.
 
 | Item | Valor |
 |------|--------|
-| Branch para testar | **`cursor/integracao-aula-aa6b`** |
+| Branch desta etapa | **`cursor/demo-deploy-pronto-2bce`** |
 | Base | `main` |
-| PR única aberta | https://github.com/ArtuTerra/cardapin/pull/6 |
-| PRs antigas | #2–#5 **fechadas** (conteúdo já mergeado nesta integração) |
+| PR desta etapa | https://github.com/ArtuTerra/cardapin/pull/7 |
+| PR #6 | **mergeada** em `main` (login, mesa, fila, CRUD) |
+| PRs antigas | #2–#5 **fechadas** (conteúdo já estava na integração da #6) |
 
 Branches de feature que alimentaram a integração (já no histórico):
 
@@ -77,7 +78,7 @@ Checkout local:
 
 ```bash
 git fetch origin
-git checkout cursor/integracao-aula-aa6b
+git checkout cursor/demo-deploy-pronto-2bce
 cd frontend
 npm install
 cp .env.example .env
@@ -86,7 +87,7 @@ cp .env.example .env
 npm run dev
 ```
 
-`npm run build` já passou nesta branch.
+O Vite imprime a URL no terminal. `npm run build` é a verificação desta etapa.
 
 ---
 
@@ -127,9 +128,12 @@ O HTML da aula é o **método** (ideia → deploy). O app de referência continu
 ### Git / Deploy
 
 - [x] `.gitignore` cobre `node_modules`, `dist`, `.env`  
-- [x] `frontend/vercel.json` presente  
-- [ ] Conta Vercel / env no painel / domínio no Auth do Supabase — **ainda não**  
-- [ ] Passada Impeccable fina nas telas (aula QUA) — **ainda não**
+- [x] `frontend/vercel.json` reescreve o SPA (Vercel)  
+- [x] `frontend/public/_redirects` reescreve o SPA (Cloudflare Pages / Netlify); o Vite copia para `dist`  
+- [x] `frontend/.env.example` só tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (públicas, no build)  
+- [x] Código do app não aponta para um host local  
+- [ ] Conta do host, as duas `VITE_` no painel e Site URL / Redirect URLs no Auth — **o dono faz na mão**  
+- [ ] Passada Impeccable fina nas telas (aula QUA) — **depois, não bloqueia o demo**
 
 ### Mapa de arquivos do app
 
@@ -158,13 +162,23 @@ Rotas: `/` → `/mesa/1` · `/mesa/:mesa` · `/mesa/:mesa/confirmado` · `/login
 
 ## 6. Onde paramos (cursor exato)
 
-**Última entrega:** smoke test manual em `http://localhost:5173` com a sessão admin de Arthur Terra (2026-12-02).
+**Última entrega de produto:** smoke test manual no dev server com a sessão admin de Arthur Terra (2026-12-02).
 
 Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mostrou o pedido, quantidade foi para 2 e “Marcar atendido” esvaziou a fila; chamado atendido; CRUD criou “Água”, editou preço para R$ 4,50, desativou (anon deixou de ver) e excluiu. A mesa voltou aos 3 itens do seed. 404 em `/nao-existe`. Ficou no banco só o pedido e o chamado já atendidos da mesa 1.
 
-**O que falta:**
+**Nesta etapa (2026-12-04):** fallback de SPA para host estático, exemplo de env só com as duas `VITE_`, e a fila devolve a quantidade do item se o save falhar (a spec pede reverter e avisar).
 
-1. (QUA) Impeccable / polish visual, GitHub limpo, deploy Vercel + redirect URLs no Auth.
+**O que falta para o demo público (manual, no painel):**
+
+1. Publicar o `frontend` na Vercel (Root = `frontend`) ou no Cloudflare Pages (`dist` + `_redirects`).
+2. Definir `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no painel, antes do build.
+3. No Auth do Supabase, Site URL e Redirect URLs = origem publicada (`https`), não um endereço de desenvolvimento.
+4. Confirm email continua desligado.
+
+**Depois do demo (não bloqueia):**
+
+- Polish visual com Impeccable (`docs/design.md`).
+- Os `[ ]` dos `tasks.md` continuam checklist de aula; o código e o smoke test é que valem.
 
 **Não inventar** regra de negócio nova. Fonte da verdade: PROMPT 2 + este handoff + `docs/03`–`06`.
 
@@ -193,10 +207,10 @@ Detalhe: `docs/03_modelo_dados.md`, `docs/04_permissoes.md`, `docs/05_telas_rota
 
 | Ordem | Slug | Aula | Código na integração |
 |-------|------|------|----------------------|
-| 1 | `auth-perfis` | SEG | implementado |
+| 1 | `auth-perfis` | SEG | implementado (`specs/INDEX.md`) |
 | 2 | `crud-itens-cardapio` | SEG/QUA | implementado |
 | 3 | `pedido-cliente` | SEG | implementado |
-| 4 | `fila-equipe` | QUA | implementado |
+| 4 | `fila-equipe` | QUA | implementado; save de quantidade reverte o campo se falhar |
 
 Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` continuam como checklist didático; não foram marcados nesta etapa.
 
@@ -206,10 +220,10 @@ Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` conti
 
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
-Branch: cursor/integracao-aula-aa6b (PR https://github.com/ArtuTerra/cardapin/pull/6).
+Branch: cursor/demo-deploy-pronto-2bce (PR https://github.com/ArtuTerra/cardapin/pull/7; base main; PR #6 já mergeada).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
-Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedido, fila, chamado, CRUD). O database/schema.sql roda inteiro num projeto limpo (profiles antes de is_admin) e já inclui o GRANT de anon/authenticated; o RLS segue valendo. Próximo passo (QUA): Impeccable e deploy Vercel. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
+O MVP está no código (mesa, pedido, fila, chamado, CRUD) e o schema.sql roda inteiro. O host estático já tem vercel.json e public/_redirects; .env.example só tem as duas VITE_. Próximo passo manual: publicar e ajustar Site URL / Redirect URLs no Auth. Impeccable fica depois. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
 
 ---
@@ -219,14 +233,15 @@ Código do MVP já está integrado e o smoke test no Supabase passou (mesa, pedi
 - [x] Li HANDOFF + PROMPT 2  
 - [x] Documento orientador conferido (método ideia → deploy; app = Cardápio Digital)  
 - [x] Specs alinhadas (JS, services, role, rotas, estado vazio)  
-- [x] Código MVP na `cursor/integracao-aula-aa6b`  
-- [x] Schema aplicado no Supabase (`twfpgjxtkpwhzfbsmwaf`) + `GRANT` manual  
+- [x] Código MVP no `main` (PR #6) e ajustes de deploy em `cursor/demo-deploy-pronto-2bce`  
+- [x] Schema aplicado no Supabase (`twfpgjxtkpwhzfbsmwaf`) + `GRANT` no `schema.sql`  
 - [x] Confirm email OFF + admin Arthur Terra  
-- [x] `.env` local preenchido  
+- [x] `.env` local preenchido (não vai no Git)  
 - [x] Smoke test mesa / login / equipe / admin (2026-12-02)  
-- [x] `GRANT` gravado em `database/schema.sql` (arquivo inteiro roda de uma vez; RLS inalterado)  
-- [ ] Impeccable nas telas (QUA)  
-- [ ] Deploy Vercel (Root `frontend`, env `VITE_`, rewrite já no `vercel.json`) + Site URL / Redirect no Auth  
+- [x] `vercel.json` + `public/_redirects` + `.env.example` só com as duas `VITE_`  
+- [ ] Publicar no host e colocar as duas `VITE_` no painel  
+- [ ] Site URL e Redirect URLs do Auth = origem publicada  
+- [ ] Impeccable nas telas (QUA, depois do demo)  
 
 ---
 

@@ -92,7 +92,7 @@ export default function EquipePage() {
                 pedido={pedido}
                 salvando={pedidoEstaSalvando(pedido, salvarQuantidade, atender)}
                 onSalvarQuantidade={(itemPedidoId, quantidade) =>
-                  salvarQuantidade.mutate({ itemPedidoId, quantidade })
+                  salvarQuantidade.mutateAsync({ itemPedidoId, quantidade })
                 }
                 onAtender={() => atender.mutate(pedido.id)}
               />
