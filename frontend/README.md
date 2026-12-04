@@ -1,6 +1,6 @@
 # Frontend
 
-App React + Vite + Tailwind v4 (**JavaScript**, sem TypeScript). Auth, rotas e layout da equipe ficam neste pacote. Itens, pedidos e fila ainda são stubs.
+App React + Vite + Tailwind v4 (**JavaScript**, sem TypeScript). Mesa, login, fila e CRUD do cardápio ficam neste pacote.
 
 ## Como rodar
 
@@ -11,18 +11,20 @@ cp .env.example .env
 npm run dev
 ```
 
-Abre em `http://localhost:5173`. Produção local: `npm run build` e `npm run preview`.
+O Vite imprime a URL no terminal. Para ver o build: `npm run build` e `npm run preview`.
 
 ## Variáveis (`.env`)
 
 Copie `.env.example` para `.env`. O `.env` não entra no Git.
+
+O Vite grava as variáveis no JavaScript no momento do build. No host, defina as mesmas duas antes de publicar. São públicas (vão para o browser). Não coloque `service_role`, senha ou outro segredo.
 
 | Variável | Onde achar |
 | --- | --- |
 | `VITE_SUPABASE_URL` | Supabase → Project Settings → API |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | chave pública (publishable / anon) |
 
-Não coloque a `service_role` no frontend. Sem essas duas variáveis o app abre a mesa, e as rotas da equipe pedem para copiar o `.env.example`.
+Sem essas duas variáveis a mesa não carrega o cardápio, e as rotas da equipe pedem para copiar o `.env.example`.
 
 No Supabase, deixe **Confirm email** desligado (Authentication → Providers → Email). Com a confirmação ligada, o cadastro não devolve sessão e o login explica isso na tela.
 
@@ -47,4 +49,11 @@ Sem sessão, `/equipe` e `/admin/*` vão para `/login?next=` com o caminho pedid
 
 ## Deploy
 
-`vercel.json` reescreve as rotas do SPA para `/index.html`. Na Vercel, cadastre as mesmas variáveis `VITE_`.
+Diretório do app: `frontend`. O build gera `frontend/dist`.
+
+- **Vercel:** Root Directory = `frontend`, preset Vite. `vercel.json` reescreve as rotas do SPA para `/index.html`.
+- **Cloudflare Pages:** o mesmo build. `public/_redirects` vai para `dist` e reescreve `/*` para `/index.html` com status 200.
+
+Nos dois, cadastre só `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+Depois do deploy, no Auth do Supabase, troque **Site URL** e **Redirect URLs** para a origem publicada (o endereço do site, com `https`). Sem isso, um link de e-mail do Auth continua apontando para o endereço antigo do painel.
