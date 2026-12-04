@@ -170,6 +170,8 @@ Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mos
 
 **Nesta etapa (2026-12-04):** o demo está no Cloudflare Workers Builds (worker `cardapin-v1`, root `/frontend`). O fallback de SPA é o `wrangler.jsonc`. O `public/_redirects` saiu porque o Workers acusava loop infinito (código 100324).
 
+**RLS do cliente (anon):** as policies de INSERT em `pedidos`, `itens_pedido` e `chamados` já estão certas no `schema.sql` desde 2026-11-30 (`WITH CHECK (true)` para anon; SELECT só `authenticated`). O commit que reordenou `profiles` / `is_admin` não mudou essas policies. Não rode o `schema.sql` inteiro de novo. Se o banco ficou para trás, rode só `database/migrations/20261204_rls_insert_cliente.sql`. O erro no ar também vinha do `.insert().select()`: sem SELECT para anon, o RETURNING recusa a linha. O client não usa mais RETURNING. Não há trigger de pedido que grave chamado.
+
 Build e deploy, a partir de `frontend`:
 
 ```bash

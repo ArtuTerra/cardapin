@@ -13,3 +13,5 @@ Arquivo único do PROMPT 2:
 
 Modelo: [`docs/03_modelo_dados.md`](../docs/03_modelo_dados.md)  
 Permissões: [`docs/04_permissoes.md`](../docs/04_permissoes.md)
+
+As policies de INSERT do anon já estão no `schema.sql` desde o primeiro commit. Se o banco ao vivo ficou para trás, rode só [`migrations/20261204_rls_insert_cliente.sql`](migrations/20261204_rls_insert_cliente.sql). Ele recria essas policies. Não rode o `schema.sql` inteiro de novo.
