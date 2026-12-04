@@ -1,7 +1,7 @@
 # HANDOFF — Cardápio Digital
 
 > Cole este arquivo (ou diga: *leia `docs/HANDOFF.md` e continue*) ao reabrir o agente.  
-> Última atualização: **2026-12-04** · Autor: Arthur + agente · Status: **MVP no `main` (PR #6). Branch `cursor/demo-deploy-pronto-2bce`: fallback SPA, env só `VITE_`, quantidade da fila volta se o save falhar. Falta o dono publicar o host e ajustar o Auth. Polish Impeccable fica para depois.**
+> Última atualização: **2026-12-04** · Autor: Arthur + agente · Status: **Demo no Cloudflare Workers (`cardapin-v1`, root `/frontend`). SPA via `wrangler.jsonc` (`not_found_handling: single-page-application`). Sem `public/_redirects` — esse arquivo gerava loop infinito (código 100324).**
 
 ---
 
@@ -49,7 +49,7 @@ Direção visual: `docs/design.md`.
 | Env | `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` (nunca `service_role`) |
 | Perfis | `profiles.role`: `admin` \| `usuario` (cadastro nasce `usuario`) |
 | RLS | `is_admin()` SECURITY DEFINER; RLS em **todas** as tabelas |
-| Deploy | Vercel Root = `frontend` + `vercel.json` rewrite SPA |
+| Deploy | Cloudflare Workers `cardapin-v1`, root `/frontend`. Build `npm run build`, deploy `npx wrangler deploy`. SPA em `wrangler.jsonc`. `vercel.json` fica para a aula. |
 | Proibido | Redux, lib de componentes pronta, axios, backend próprio |
 
 Windows + terminal VS Code/Cursor.
@@ -60,9 +60,10 @@ Windows + terminal VS Code/Cursor.
 
 | Item | Valor |
 |------|--------|
-| Branch desta etapa | **`cursor/demo-deploy-pronto-2bce`** |
+| Branch desta etapa | **`cursor/workers-spa-2bce`** |
 | Base | `main` |
-| PR desta etapa | https://github.com/ArtuTerra/cardapin/pull/7 |
+| PR #7 | **mergeada** (squash) — env `VITE_` e fila |
+| Host | Cloudflare Workers Builds, worker **`cardapin-v1`**, root **`/frontend`** |
 | PR #6 | **mergeada** em `main` (login, mesa, fila, CRUD) |
 | PRs antigas | #2–#5 **fechadas** (conteúdo já estava na integração da #6) |
 
@@ -78,7 +79,7 @@ Checkout local:
 
 ```bash
 git fetch origin
-git checkout cursor/demo-deploy-pronto-2bce
+git checkout cursor/workers-spa-2bce
 cd frontend
 npm install
 cp .env.example .env
@@ -128,8 +129,9 @@ O HTML da aula é o **método** (ideia → deploy). O app de referência continu
 ### Git / Deploy
 
 - [x] `.gitignore` cobre `node_modules`, `dist`, `.env`  
-- [x] `frontend/vercel.json` reescreve o SPA (Vercel)  
-- [x] `frontend/public/_redirects` reescreve o SPA (Cloudflare Pages / Netlify); o Vite copia para `dist`  
+- [x] `frontend/vercel.json` reescreve o SPA se o host for a Vercel  
+- [x] `frontend/wrangler.jsonc` — worker `cardapin-v1`, assets em `./dist`, `not_found_handling: single-page-application` (sem script `main`)  
+- [x] `frontend/public/_redirects` **removido** — no Workers Builds ele entra em loop (código 100324)  
 - [x] `frontend/.env.example` só tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (públicas, no build)  
 - [x] Código do app não aponta para um host local  
 - [ ] Conta do host, as duas `VITE_` no painel e Site URL / Redirect URLs no Auth — **o dono faz na mão**  
@@ -166,14 +168,20 @@ Rotas: `/` → `/mesa/1` · `/mesa/:mesa` · `/mesa/:mesa/confirmado` · `/login
 
 Passou: mesa 1 pediu 1 X-Burguer → confirmação; chamado do garçom; fila mostrou o pedido, quantidade foi para 2 e “Marcar atendido” esvaziou a fila; chamado atendido; CRUD criou “Água”, editou preço para R$ 4,50, desativou (anon deixou de ver) e excluiu. A mesa voltou aos 3 itens do seed. 404 em `/nao-existe`. Ficou no banco só o pedido e o chamado já atendidos da mesa 1.
 
-**Nesta etapa (2026-12-04):** fallback de SPA para host estático, exemplo de env só com as duas `VITE_`, e a fila devolve a quantidade do item se o save falhar (a spec pede reverter e avisar).
+**Nesta etapa (2026-12-04):** o demo está no Cloudflare Workers Builds (worker `cardapin-v1`, root `/frontend`). O fallback de SPA é o `wrangler.jsonc`. O `public/_redirects` saiu porque o Workers acusava loop infinito (código 100324).
 
-**O que falta para o demo público (manual, no painel):**
+Build e deploy, a partir de `frontend`:
 
-1. Publicar o `frontend` na Vercel (Root = `frontend`) ou no Cloudflare Pages (`dist` + `_redirects`).
-2. Definir `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no painel, antes do build.
-3. No Auth do Supabase, Site URL e Redirect URLs = origem publicada (`https`), não um endereço de desenvolvimento.
-4. Confirm email continua desligado.
+```bash
+npm run build
+npx wrangler deploy
+```
+
+**No painel, conferir:**
+
+1. Workers Builds: root `/frontend`, build `npm run build`. As duas `VITE_` entram antes do build.
+2. No Auth do Supabase, Site URL e Redirect URLs = origem publicada (`https`), não um endereço de desenvolvimento.
+3. Confirm email continua desligado.
 
 **Depois do demo (não bloqueia):**
 
@@ -220,10 +228,10 @@ Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` conti
 
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
-Branch: cursor/demo-deploy-pronto-2bce (PR https://github.com/ArtuTerra/cardapin/pull/7; base main; PR #6 já mergeada).
+Branch: cursor/workers-spa-2bce (base main; PR #7 já mergeada em squash).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
-O MVP está no código (mesa, pedido, fila, chamado, CRUD) e o schema.sql roda inteiro. O host estático já tem vercel.json e public/_redirects; .env.example só tem as duas VITE_. Próximo passo manual: publicar e ajustar Site URL / Redirect URLs no Auth. Impeccable fica depois. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
+O demo sobe no Cloudflare Workers (worker cardapin-v1, root /frontend). SPA: frontend/wrangler.jsonc com not_found_handling single-page-application. Não recriar public/_redirects. Em frontend: npm run build e depois npx wrangler deploy. .env.example só tem as duas VITE_. Impeccable fica depois. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
 
 ---
@@ -233,13 +241,13 @@ O MVP está no código (mesa, pedido, fila, chamado, CRUD) e o schema.sql roda i
 - [x] Li HANDOFF + PROMPT 2  
 - [x] Documento orientador conferido (método ideia → deploy; app = Cardápio Digital)  
 - [x] Specs alinhadas (JS, services, role, rotas, estado vazio)  
-- [x] Código MVP no `main` (PR #6) e ajustes de deploy em `cursor/demo-deploy-pronto-2bce`  
+- [x] Código MVP no `main` (PR #6 e #7) e SPA do Workers em `cursor/workers-spa-2bce`  
 - [x] Schema aplicado no Supabase (`twfpgjxtkpwhzfbsmwaf`) + `GRANT` no `schema.sql`  
 - [x] Confirm email OFF + admin Arthur Terra  
 - [x] `.env` local preenchido (não vai no Git)  
 - [x] Smoke test mesa / login / equipe / admin (2026-12-02)  
-- [x] `vercel.json` + `public/_redirects` + `.env.example` só com as duas `VITE_`  
-- [ ] Publicar no host e colocar as duas `VITE_` no painel  
+- [x] `wrangler.jsonc` (Workers, SPA) + `.env.example` só com as duas `VITE_`; sem `public/_redirects`  
+- [x] Host: Cloudflare Workers Builds, worker `cardapin-v1`, root `/frontend` (`npm run build`, `npx wrangler deploy`)  
 - [ ] Site URL e Redirect URLs do Auth = origem publicada  
 - [ ] Impeccable nas telas (QUA, depois do demo)  
 
