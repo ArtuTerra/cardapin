@@ -51,9 +51,16 @@ Sem sessão, `/equipe` e `/admin/*` vão para `/login?next=` com o caminho pedid
 
 Diretório do app: `frontend`. O build gera `frontend/dist`.
 
-- **Vercel:** Root Directory = `frontend`, preset Vite. `vercel.json` reescreve as rotas do SPA para `/index.html`.
-- **Cloudflare Pages:** o mesmo build. `public/_redirects` vai para `dist` e reescreve `/*` para `/index.html` com status 200.
+- **Cloudflare Workers** (demo): worker `cardapin-v1`, root `/frontend`. O `wrangler.jsonc` serve `./dist` e trata rota desconhecida como SPA (`not_found_handling: single-page-application`). Não há script `main`. Não use `public/_redirects`: no Workers Builds isso entra em loop (código 100324).
 
-Nos dois, cadastre só `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+```bash
+cd frontend
+npm run build
+npx wrangler deploy
+```
+
+- **Vercel (aula):** Root Directory = `frontend`, preset Vite. `vercel.json` reescreve as rotas do SPA para `/index.html`.
+
+Nos dois, cadastre só `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` antes do build.
 
 Depois do deploy, no Auth do Supabase, troque **Site URL** e **Redirect URLs** para a origem publicada (o endereço do site, com `https`). Sem isso, um link de e-mail do Auth continua apontando para o endereço antigo do painel.
