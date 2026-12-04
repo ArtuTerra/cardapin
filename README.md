@@ -1,5 +1,7 @@
 # CardapIn
 
+**Demo:** [cardapin.arthur-terra.workers.dev](https://cardapin.arthur-terra.workers.dev)
+
 Cardápio digital para restaurante, feito em aula: o cliente pede pela mesa e a equipe acompanha a fila de pedidos.
 
 ## O problema
@@ -33,6 +35,6 @@ cp .env.example .env
 
 ## Status
 
-Fiz o projeto em duas aulas de Desenvolvimento Front-end (Sistemas de Informação, Univale), a partir de ideias minhas e dos colegas. Demo no ar: em breve. Prints: em breve. Usei IA como apoio e deixei o processo documentado em `docs/`.
+Fiz o projeto em duas aulas de Desenvolvimento Front-end (Sistemas de Informação, Univale), a partir de ideias minhas e dos colegas. Prints: em breve. Usei IA como apoio e deixei o processo documentado em `docs/`.
 
 Ficaram de fora, por enquanto: entregas, PWA, pagamento online, avaliações e relatórios.
