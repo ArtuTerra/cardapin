@@ -62,6 +62,7 @@ Windows + terminal VS Code/Cursor.
 |------|--------|
 | Branch desta etapa | **`cursor/demo-deploy-pronto-2bce`** |
 | Base | `main` |
+| PR desta etapa | https://github.com/ArtuTerra/cardapin/pull/7 |
 | PR #6 | **mergeada** em `main` (login, mesa, fila, CRUD) |
 | PRs antigas | #2–#5 **fechadas** (conteúdo já estava na integração da #6) |
 
@@ -219,7 +220,7 @@ Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` conti
 
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
-Branch: cursor/demo-deploy-pronto-2bce (base main; PR #6 já mergeada).
+Branch: cursor/demo-deploy-pronto-2bce (PR https://github.com/ArtuTerra/cardapin/pull/7; base main; PR #6 já mergeada).
 Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
 O MVP está no código (mesa, pedido, fila, chamado, CRUD) e o schema.sql roda inteiro. O host estático já tem vercel.json e public/_redirects; .env.example só tem as duas VITE_. Próximo passo manual: publicar e ajustar Site URL / Redirect URLs no Auth. Impeccable fica depois. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
