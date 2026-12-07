@@ -2,7 +2,7 @@
 
 5 entidades. CRUD completo em `itens_cardapio`. Relação 1:N: `pedidos` → `itens_pedido`.
 
-Alinhado ao [PROMPT 2](PROMPT_2_Especificacao_Tecnica_React_Supabase.md): coluna `role` (não `perfil`).
+Alinhado a [06_arquitetura.md](06_arquitetura.md): coluna `role` (não `perfil`).
 
 ## Entidades
 

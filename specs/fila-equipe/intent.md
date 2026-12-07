@@ -4,7 +4,7 @@
 author: Arthur e turma SI
 date: 2026-11-30
 origin: idea
-from: docs/PROMPT_1_Concepcao_do_Projeto.md
+from: docs/02_funcionalidades.md
 status: accepted
 ```
 

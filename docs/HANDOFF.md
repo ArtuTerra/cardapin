@@ -19,7 +19,7 @@ Fora de escopo: PWA, pagamento, entregas, avaliações, relatórios.
 
 ## 2. Como o agente deve trabalhar
 
-1. Ler **nesta ordem**: este handoff → `docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md` → `docs/CONTEXTO.md` → `specs/INDEX.md`.  
+1. Ler **nesta ordem**: este handoff → `docs/CONTEXTO.md` → `specs/INDEX.md`.  
 2. Responder em **português do Brasil**.  
 3. **Uma etapa por vez**; ao fim: o que fez, conceito da disciplina, como testar, commit sugerido → **esperar "OK"** (exceto se Arthur pedir modo auto / paralelizar).  
 4. Na dúvida de regra de negócio: **perguntar**, não inventar. Código simples, explicável pelo aluno.  
@@ -98,7 +98,7 @@ O Vite imprime a URL no terminal. `npm run build` é a verificação desta etapa
 
 - [x] Concepção (PROMPT 1) → `docs/01`–`06`, `docs/CONTEXTO.md`  
 - [x] Specs SDD (4 features) + `specs/INDEX.md`  
-- [x] `docs/PROMPT_2_*.md`, `docs/design.md`, skill SDD, Impeccable instalado  
+- [x] `docs/design.md`, skill SDD, Impeccable instalado  
 - [x] Documento orientador conferido em **2026-12-02**: `docs/Documento_Orientador_Aulas_Praticas_Segunda_Quarta.html`  
 - [x] Specs alinhadas: JS `.jsx`, `services/`, `profiles.role`, `RotaPrivada`/`RotaAdmin`, estado **vazio**, verificação manual (sem Vitest obrigatório)
 
@@ -190,7 +190,7 @@ npx wrangler deploy
 - Polish visual com Impeccable (`docs/design.md`).
 - Os `[ ]` dos `tasks.md` continuam checklist de aula; o código e o smoke test é que valem.
 
-**Não inventar** regra de negócio nova. Fonte da verdade: PROMPT 2 + este handoff + `docs/03`–`06`.
+**Não inventar** regra de negócio nova. Fonte da verdade: este handoff + `docs/03`–`06`.
 
 Ordem das aulas:
 
@@ -231,7 +231,7 @@ Smoke test com Supabase real passou em 2026-12-02. Os `[ ]` dos `tasks.md` conti
 ```text
 Continue o Cardápio Digital a partir de docs/HANDOFF.md.
 Branch: cursor/workers-spa-2bce (base main; PR #7 já mergeada em squash).
-Leia também docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md e specs/INDEX.md.
+Leia também docs/CONTEXTO.md e specs/INDEX.md.
 Respeite: JS sem TS, Tailwind v4, services/, profiles.role, RotaPrivada/RotaAdmin.
 O demo sobe no Cloudflare Workers (worker cardapin-v1, root /frontend). SPA: frontend/wrangler.jsonc com not_found_handling single-page-application. Não recriar public/_redirects. Em frontend: npm run build e depois npx wrangler deploy. .env.example só tem as duas VITE_. Impeccable fica depois. Uma etapa por vez; esperar meu OK, salvo se eu pedir modo auto. O .env local não está no Git.
 ```
@@ -240,7 +240,7 @@ O demo sobe no Cloudflare Workers (worker cardapin-v1, root /frontend). SPA: fro
 
 ## 10. Checklist rápido ao retomar
 
-- [x] Li HANDOFF + PROMPT 2  
+- [x] Li HANDOFF + CONTEXTO  
 - [x] Documento orientador conferido (método ideia → deploy; app = Cardápio Digital)  
 - [x] Specs alinhadas (JS, services, role, rotas, estado vazio)  
 - [x] Código MVP no `main` (PR #6 e #7) e SPA do Workers em `cursor/workers-spa-2bce`  

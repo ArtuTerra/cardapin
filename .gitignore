@@ -14,3 +14,9 @@ specs/**/.work/
 # editor
 .vscode/
 !.cursor/skills/
+
+# Cópias locais; o arquivo oficial está fora deste repositório
+/commit-inicial
+/docs/chat_history/
+/docs/PROMPT_1_Concepcao_do_Projeto.md
+/docs/PROMPT_2_Especificacao_Tecnica_React_Supabase.md
