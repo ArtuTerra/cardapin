@@ -4,9 +4,6 @@
 
 ```yaml
 source:
-  - type: doc
-    title: PROMPT 1 — Concepção
-    url: docs/PROMPT_1_Concepcao_do_Projeto.md
   - type: intent
     path: specs/auth-perfis/intent.md
   - type: doc

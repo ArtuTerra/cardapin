@@ -29,7 +29,7 @@ Adaptação do ciclo Dominicode SDD para a disciplina (React + Vite + Tailwind +
 
 | Nível | Sinal | Ação |
 |-------|-------|------|
-| HIGH | PRD/`docs/PROMPT_*`/concepção com 3+ parágrafos | Draft completo das 6 seções; listar perguntas abertas no fim |
+| HIGH | PRD/`docs/01`–`06`/concepção com 3+ parágrafos | Draft completo das 6 seções; listar perguntas abertas no fim |
 | MEDIUM | 1–2 frases com objetivo | Draft com `[PRECISA CONFIRMAR: ...]` |
 | LOW | Ideia vaga | Entrevistar → `intent.md` → só depois `spec.md` |
 
@@ -38,7 +38,7 @@ Diga o nível em uma frase e continue.
 ## Passo 0.5 — Ancorar no projeto
 
 1. Ler stack/convenções (`package.json`, pastas, `docs/`, `specs/INDEX.md`).
-2. Greenfield deste curso: **React + Vite + JavaScript (sem TS) + Tailwind v4**, **Supabase (Auth, Postgres, RLS)**, **TanStack Query**, **React Router**, **`services/`**, **Vercel**, idioma **pt-BR**. Ver `docs/PROMPT_2_*.md`.
+2. Greenfield deste curso: **React + Vite + JavaScript (sem TS) + Tailwind v4**, **Supabase (Auth, Postgres, RLS)**, **TanStack Query**, **React Router**, **`services/`**, **Vercel**, idioma **pt-BR**. Ver `docs/06_arquitetura.md`.
 3. Snapshot de 1 parágrafo para o usuário.
 4. Reusar decisões de `specs/INDEX.md` (Shared decisions).
 

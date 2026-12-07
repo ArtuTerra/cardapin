@@ -1,7 +1,5 @@
 # 6. Arquitetura
 
-Alinhado ao [PROMPT 2](PROMPT_2_Especificacao_Tecnica_React_Supabase.md).
-
 ## Stack (não trocar sem perguntar)
 
 | Camada | Escolha | Por quê |
