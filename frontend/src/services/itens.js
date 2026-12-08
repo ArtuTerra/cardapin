@@ -1,6 +1,6 @@
 import { exigirSupabase } from './supabase.js'
 
-const colunas = 'id, nome, descricao, preco, ativo'
+const colunas = 'id, nome, descricao, preco, ativo, categoria_id, foto_url, novo'
 
 export async function listarItens() {
   const supabase = exigirSupabase()
@@ -25,11 +25,11 @@ export async function buscarItem(id) {
   return data
 }
 
-export async function criarItem({ nome, descricao, preco, ativo }) {
+export async function criarItem({ nome, descricao, preco, ativo, categoria_id, foto_url, novo }) {
   const supabase = exigirSupabase()
   const { data, error } = await supabase
     .from('itens_cardapio')
-    .insert({ nome, descricao, preco, ativo })
+    .insert({ nome, descricao, preco, ativo, categoria_id, foto_url, novo })
     .select(colunas)
     .single()
 

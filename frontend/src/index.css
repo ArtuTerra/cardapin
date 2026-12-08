@@ -106,3 +106,20 @@ textarea {
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+@keyframes cardapio-pan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-16.7%, 0, 0); }
+}
+
+.foto-pan {
+  animation: cardapio-pan 16s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto-pan {
+    animation: none;
+    width: 100%;
+    transform: none;
+  }
+}

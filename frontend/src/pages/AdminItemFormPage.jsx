@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import FormItem from '../components/FormItem.jsx'
+import { listarCategorias } from '../services/categorias.js'
+import { apagarFoto, enviarFoto, validarFoto } from '../services/fotos.js'
 import { atualizarItem, buscarItem, criarItem } from '../services/itens.js'
 
 const valoresVazios = {
@@ -9,6 +11,9 @@ const valoresVazios = {
   descricao: '',
   preco: '',
   ativo: true,
+  categoria_id: '',
+  foto_url: '',
+  novo: false,
 }
 
 export default function AdminItemFormPage() {
@@ -19,14 +24,23 @@ export default function AdminItemFormPage() {
 
   // state: campos controlados; o mesmo objeto serve para criar e editar
   const [valores, setValores] = useState(valoresVazios)
+  const [arquivo, setArquivo] = useState(null)
+  const [previewLocal, setPreviewLocal] = useState('')
+  const [removerFoto, setRemoverFoto] = useState(false)
   // state: erro de validação ou da gravação — o formulário permanece preenchido
   const [erro, setErro] = useState('')
+  const [enviandoFoto, setEnviandoFoto] = useState(false)
 
   // useQuery: habilitada só na edição (/admin/itens/:id). /novo não tem id
   const itemQuery = useQuery({
     queryKey: ['itens-admin', id],
     queryFn: () => buscarItem(id),
     enabled: editando,
+  })
+
+  const categoriasQuery = useQuery({
+    queryKey: ['categorias-admin'],
+    queryFn: listarCategorias,
   })
 
   // O item da edição chega depois. Ajustar o state no render preenche o
@@ -40,15 +54,25 @@ export default function AdminItemFormPage() {
       descricao: dadosItem.descricao ?? '',
       preco: dadosItem.preco ?? '',
       ativo: dadosItem.ativo !== false,
+      categoria_id: dadosItem.categoria_id ?? '',
+      foto_url: dadosItem.foto_url ?? '',
+      novo: dadosItem.novo === true,
     })
+    setArquivo(null)
+    setPreviewLocal('')
+    setRemoverFoto(false)
   }
 
   // useMutation: INSERT ou UPDATE; em erro o form continua na tela
   const salvar = useMutation({
     mutationFn: (campos) => (editando ? atualizarItem(id, campos) : criarItem(campos)),
-    onSuccess: () => {
-      // invalidateQueries: a lista admin relê os itens depois de salvar
+    onSuccess: (_dados, campos) => {
+      const anterior = valores.foto_url || ''
+      if (anterior && anterior !== (campos.foto_url || '')) {
+        apagarFoto(anterior).catch(() => {})
+      }
       queryClient.invalidateQueries({ queryKey: ['itens-admin'] })
+      queryClient.invalidateQueries({ queryKey: ['cardapio'] })
       navigate('/admin/itens')
     },
     onError: () => {
@@ -61,7 +85,32 @@ export default function AdminItemFormPage() {
     if (erro) setErro('')
   }
 
-  function aoEnviar() {
+  function aoArquivo(proximo) {
+    if (!proximo) return
+    const aviso = validarFoto(proximo)
+    if (aviso) {
+      setErro(aviso)
+      return
+    }
+    setErro('')
+    setRemoverFoto(false)
+    setPreviewLocal((atual) => {
+      if (atual.startsWith('blob:')) URL.revokeObjectURL(atual)
+      return URL.createObjectURL(proximo)
+    })
+    setArquivo(proximo)
+  }
+
+  function aoRemoverFoto() {
+    setArquivo(null)
+    setPreviewLocal((atual) => {
+      if (atual.startsWith('blob:')) URL.revokeObjectURL(atual)
+      return ''
+    })
+    setRemoverFoto(true)
+  }
+
+  async function aoEnviar() {
     const nome = valores.nome.trim()
     const textoPreco = String(valores.preco).trim().replace(',', '.')
     const preco = Number(textoPreco)
@@ -76,12 +125,33 @@ export default function AdminItemFormPage() {
       return
     }
 
+    const avisoFoto = validarFoto(arquivo)
+    if (avisoFoto) {
+      setErro(avisoFoto)
+      return
+    }
+
     setErro('')
+    const fotoAnterior = valores.foto_url || ''
+    let fotoUrl = removerFoto ? '' : fotoAnterior
+    setEnviandoFoto(true)
+    try {
+      if (arquivo) fotoUrl = await enviarFoto(arquivo)
+    } catch {
+      setErro('Não foi possível enviar a foto. O item não foi salvo.')
+      return
+    } finally {
+      setEnviandoFoto(false)
+    }
+
     salvar.mutate({
       nome,
       descricao: valores.descricao.trim() === '' ? null : valores.descricao.trim(),
       preco,
       ativo: Boolean(valores.ativo),
+      categoria_id: valores.categoria_id || null,
+      foto_url: fotoUrl || null,
+      novo: Boolean(valores.novo),
     })
   }
 
@@ -115,9 +185,19 @@ export default function AdminItemFormPage() {
           <div className="rounded-2xl bg-[#f6eadb] px-4 py-5 shadow-[0_10px_24px_-16px_rgba(28,20,16,0.55)]">
             <FormItem
               valores={valores}
+              categorias={(categoriasQuery.data ?? []).filter((categoria) => (
+                categoria.ativo !== false || categoria.id === valores.categoria_id
+              ))}
+              categoriasCarregando={categoriasQuery.isPending}
+              categoriasErro={categoriasQuery.isError}
+              onRecarregarCategorias={() => categoriasQuery.refetch()}
+              previewUrl={previewLocal || (removerFoto ? '' : valores.foto_url)}
+              nomeArquivo={arquivo?.name ?? ''}
+              onArquivo={aoArquivo}
+              onRemoverFoto={aoRemoverFoto}
               onChange={aoMudar}
               onSubmit={aoEnviar}
-              enviando={salvar.isPending}
+              enviando={salvar.isPending || enviandoFoto}
               erro={erro}
             />
             <Link

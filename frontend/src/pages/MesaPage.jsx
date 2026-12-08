@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import ItemCardapio from '../components/ItemCardapio.jsx'
 import Carrinho from '../components/Carrinho.jsx'
-import { CATEGORIAS, itensDaCategoria } from '../components/gruposCardapio.js'
+import { listarCategoriasAtivas } from '../services/categorias.js'
 import { listarCardapioAtivo } from '../services/cardapio.js'
 import { enviarPedido } from '../services/pedidosCliente.js'
 import { criarChamado } from '../services/chamados.js'
@@ -13,21 +13,35 @@ export default function MesaPage() {
   const navigate = useNavigate()
   const [carrinho, setCarrinho] = useState({})
   const [busca, setBusca] = useState('')
-  const [categoriaId, setCategoriaId] = useState('destaques')
+  const [categoriaId, setCategoriaId] = useState('')
   const [carrinhoAberto, setCarrinhoAberto] = useState(false)
 
   const cardapio = useQuery({
     queryKey: ['cardapio'],
     queryFn: listarCardapioAtivo,
   })
+  const categoriasQuery = useQuery({
+    queryKey: ['categorias-mesa'],
+    queryFn: listarCategoriasAtivas,
+  })
 
   const itens = cardapio.data ?? []
-  const categoria = CATEGORIAS.find((item) => item.id === categoriaId) ?? CATEGORIAS[0]
+  const semCategoria = itens.some((item) => !item.categoria_id)
+  const categorias = [
+    ...(categoriasQuery.data ?? []).map((item) => ({ id: item.id, nome: item.nome })),
+    ...(semCategoria ? [{ id: 'sem-categoria', nome: 'Sem categoria' }] : []),
+  ]
+  const categoria = categorias.find((item) => item.id === categoriaId) ?? categorias[0] ?? null
   const termo = busca.trim().toLocaleLowerCase('pt-BR')
-  const daCategoria = itensDaCategoria(itens, categoria.id)
+  const daCategoria = !categoria
+    ? []
+    : categoria.id === 'sem-categoria'
+      ? itens.filter((item) => !item.categoria_id)
+      : itens.filter((item) => item.categoria_id === categoria.id)
   const visiveis = termo
     ? daCategoria.filter((item) => `${item.nome} ${item.descricao ?? ''}`.toLocaleLowerCase('pt-BR').includes(termo))
     : daCategoria
+  const fotoDaFaixa = daCategoria.find((item) => item.foto_url)?.foto_url ?? ''
 
   const linhas = itens
     .filter((item) => (carrinho[item.id] ?? 0) > 0)
@@ -118,10 +132,10 @@ export default function MesaPage() {
         </div>
       </header>
 
-      <div className="lg:grid lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-[11.5rem_13rem_minmax(0,1fr)]">
+      <div className="lg:grid lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label="Categorias" className="flex gap-2 overflow-x-auto px-4 py-3 lg:flex-col lg:overflow-visible lg:px-3 lg:py-5">
-          {CATEGORIAS.map((item) => {
-            const ativa = item.id === categoria.id
+          {categorias.map((item) => {
+            const ativa = categoria?.id === item.id
             return (
               <button
                 key={item.id}
@@ -132,34 +146,49 @@ export default function MesaPage() {
                   ativa ? 'border-2 border-oliva bg-papel text-oliva' : 'border border-transparent bg-papel/50 text-tinta'
                 }`}
               >
-                <Icone nome={item.id} />
-                {item.rotulo}
+                <Icone nome="pratos" />
+                {item.nome}
               </button>
             )
           })}
         </nav>
 
-        <nav aria-label="Nesta categoria" className="flex gap-2 overflow-x-auto px-4 pb-3 lg:flex-col lg:overflow-visible lg:px-2 lg:py-5">
-          <p
-            aria-current="true"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl bg-oliva px-4 text-base font-semibold text-papel lg:w-full"
-          >
-            {categoria.subtitulo}
-          </p>
-        </nav>
-
         <main className="px-4 pb-10 lg:px-6 lg:py-5">
           <h1 className="sr-only">Cardápio da mesa {mesa}</h1>
-          <section className="relative overflow-hidden rounded-2xl bg-oliva text-papel">
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(28,20,16,0.2),transparent_55%)]" />
+          <section className="relative min-h-44 overflow-hidden rounded-2xl bg-oliva text-papel sm:min-h-56">
+            {fotoDaFaixa ? (
+              <img
+                src={fotoDaFaixa}
+                alt=""
+                className="foto-pan absolute inset-y-0 left-0 h-full w-[120%] max-w-none object-cover"
+              />
+            ) : null}
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(28,20,16,0.15),rgba(28,20,16,0.72))]" />
             <div className="relative flex min-h-44 flex-col justify-end p-6 sm:min-h-56 sm:p-8">
-              <h2 className="font-display text-4xl leading-none tracking-[-0.03em] sm:text-5xl">{categoria.rotulo}</h2>
-              <p className="mt-3 max-w-xl text-lg leading-snug">{categoria.frase}</p>
+              <h2 className="font-display text-4xl leading-none tracking-[-0.03em] text-balance sm:text-5xl">
+                {categoria?.nome ?? 'Cardápio'}
+              </h2>
+              <p className="mt-3 max-w-xl text-lg leading-snug">
+                {categoria ? 'Os pratos deste grupo.' : 'O cardápio desta mesa.'}
+              </p>
             </div>
           </section>
 
-          {cardapio.isPending ? (
+          {cardapio.isPending || categoriasQuery.isPending ? (
             <p role="status" className="mt-8 text-lg">Carregando o cardápio…</p>
+          ) : null}
+
+          {categoriasQuery.isError ? (
+            <div role="alert" className="mt-8 rounded-2xl bg-papel p-4">
+              <p className="text-lg leading-relaxed text-terracota">Não foi possível carregar as categorias.</p>
+              <button
+                type="button"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-oliva px-4 text-base font-semibold text-papel"
+                onClick={() => categoriasQuery.refetch()}
+              >
+                Tentar novamente
+              </button>
+            </div>
           ) : null}
 
           {cardapio.isError ? (
@@ -175,20 +204,21 @@ export default function MesaPage() {
             </div>
           ) : null}
 
-          {cardapio.isSuccess && itens.length === 0 ? (
+          {cardapio.isSuccess && categoriasQuery.isSuccess && itens.length === 0 ? (
             <p className="mt-8 text-lg">Nenhum prato ativo no cardápio.</p>
           ) : null}
 
-          {cardapio.isSuccess && itens.length > 0 && visiveis.length === 0 ? (
+          {cardapio.isSuccess && categoriasQuery.isSuccess && itens.length > 0 && visiveis.length === 0 ? (
             <p className="mt-8 text-lg">Nenhum prato nesta parte do cardápio.</p>
           ) : null}
 
-          {cardapio.isSuccess && visiveis.length > 0 ? (
-            <ul className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {visiveis.map((item) => (
+          {cardapio.isSuccess && categoriasQuery.isSuccess && visiveis.length > 0 ? (
+              <ul className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+              {visiveis.map((item, indice) => (
                 <li key={item.id}>
                   <ItemCardapio
                     item={item}
+                    indice={indice}
                     quantidade={carrinho[item.id] ?? 0}
                     onAdicionar={() => adicionar(item.id)}
                     onDiminuir={() => diminuir(item.id)}

@@ -1,5 +1,19 @@
-// props: valores, onChange, onSubmit, enviando e erro vêm da página
-export default function FormItem({ valores, onChange, onSubmit, enviando, erro }) {
+// props: valores, categorias, foto e o envio vêm da página
+export default function FormItem({
+  valores,
+  categorias,
+  categoriasCarregando,
+  categoriasErro,
+  onRecarregarCategorias,
+  previewUrl,
+  nomeArquivo,
+  onArquivo,
+  onRemoverFoto,
+  enviando,
+  erro,
+  onChange,
+  onSubmit,
+}) {
   function aoMudarCampo(evento) {
     const campo = evento.target
     const valor = campo.type === 'checkbox' ? campo.checked : campo.value
@@ -66,6 +80,88 @@ export default function FormItem({ valores, onChange, onSubmit, enviando, erro }
           className={`${campo} tabular-nums`}
         />
       </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="item-categoria" className="font-medium">
+          Categoria
+        </label>
+        {categoriasCarregando ? <p role="status">Carregando categorias…</p> : null}
+        {categoriasErro ? (
+          <div role="alert" className="flex flex-col items-start gap-2">
+            <p className="text-[#7a2e22]">Não foi possível carregar as categorias.</p>
+            <button type="button" className="btn-acao" onClick={onRecarregarCategorias}>
+              Tentar novamente
+            </button>
+          </div>
+        ) : null}
+        {!categoriasCarregando && !categoriasErro ? (
+          <select
+            id="item-categoria"
+            name="categoria_id"
+            value={valores.categoria_id ?? ''}
+            onChange={aoMudarCampo}
+            className={campo}
+          >
+            <option value="">Sem categoria</option>
+            {(categorias ?? []).map((categoria) => (
+              <option key={categoria.id} value={categoria.id}>
+                {categoria.nome}{categoria.ativo === false ? ' (inativa)' : ''}
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="item-foto" className="font-medium">
+          Foto
+        </label>
+        <div className="relative h-36 w-48 overflow-hidden rounded-xl bg-[#3f4f3a]">
+          {previewUrl ? (
+            <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full items-center justify-center px-3 text-center text-base font-semibold text-[#f6eadb]">
+              Sem foto
+            </span>
+          )}
+        </div>
+        <input
+          id="item-foto"
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(evento) => {
+            const arquivo = evento.target.files?.[0] ?? null
+            evento.target.value = ''
+            onArquivo(arquivo)
+          }}
+          className="sr-only"
+        />
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="item-foto" className="btn-acao cursor-pointer">
+            Escolher foto
+          </label>
+          <p>{nomeArquivo || 'Nenhuma foto escolhida'}</p>
+        </div>
+        <p className="text-[#4e3d32]">JPG, PNG ou WebP, até 5 MB.</p>
+        {previewUrl ? (
+          <button type="button" className="btn-secundario w-fit" onClick={onRemoverFoto}>
+            Remover foto
+          </button>
+        ) : null}
+      </div>
+
+      <label htmlFor="item-novo" className="flex min-h-11 items-center gap-3 font-medium">
+        <input
+          id="item-novo"
+          name="novo"
+          type="checkbox"
+          checked={valores.novo === true}
+          onChange={aoMudarCampo}
+          className="size-5 accent-[#3f4f3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1410]"
+        />
+        Novidade
+      </label>
 
       <label htmlFor="item-ativo" className="flex min-h-11 items-center gap-3 font-medium">
         <input

@@ -14,6 +14,7 @@ SPA React Router. Mobile-first (celular na mesa / na mão da equipe).
 | `/admin/itens` | Lista CRUD cardápio | **Admin** | `crud-itens-cardapio` |
 | `/admin/itens/novo` | Form criar item | **Admin** | `crud-itens-cardapio` |
 | `/admin/itens/:id` | Form editar item | **Admin** | `crud-itens-cardapio` |
+| `/admin/categorias` | Criar, renomear, ordenar e desativar categorias | **Admin** | `crud-itens-cardapio` |
 | `/` | Redirect | pública → `/mesa/1` (demo) ou `/login` | — |
 
 ## Proteção no front
