@@ -120,20 +120,20 @@ textarea {
 .faixa-novidade {
   position: absolute;
   z-index: 1;
-  top: 18%;
-  left: -42%;
-  width: 160%;
-  padding: 0.2em 0;
+  top: 11%;
+  left: -62%;
+  width: 145%;
+  padding: 0.05em 0;
   background-color: var(--color-terracota);
   color: var(--color-papel);
-  font-size: 0.68rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-align: center;
   white-space: nowrap;
   transform: rotate(-45deg);
-  box-shadow: 0 1px 2px rgb(28 20 16 / 0.28);
+  box-shadow: 0 1px 1px rgb(28 20 16 / 0.22);
   pointer-events: none;
 }
 
