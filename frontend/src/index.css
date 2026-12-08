@@ -123,12 +123,12 @@ textarea {
   top: 11%;
   left: -62%;
   width: 145%;
-  padding: 0.05em 0;
+  padding: 0.14em 0;
   background-color: var(--color-terracota);
   color: var(--color-papel);
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: 0.01em;
   text-align: center;
   white-space: nowrap;

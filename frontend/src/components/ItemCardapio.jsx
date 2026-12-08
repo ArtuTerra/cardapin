@@ -71,7 +71,7 @@ function LugarDaFoto({ nome, foto, novo, indice }) {
           {letra}
         </span>
       )}
-      {novo ? <span className="faixa-novidade">Novidade</span> : null}
+      {novo ? <span className="faixa-novidade">Novo</span> : null}
     </div>
   )
 }

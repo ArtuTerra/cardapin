@@ -28,7 +28,7 @@ Trigger no cadastro cria a linha. O primeiro admin é promovido **manualmente** 
 | `ativo` | `boolean` | default `true` |
 | `categoria_id` | `uuid` | FK → `categorias.id`, nulo se o prato ainda não tem grupo |
 | `foto_url` | `text` | URL pública no balde `fotos-cardapio`; nulo sem foto |
-| `novo` | `boolean` | default `false` — a mesa mostra a faixa “Novidade” |
+| `novo` | `boolean` | default `false` — a mesa mostra a faixa “Novo” |
 | `created_at` | `timestamptz` | |
 
 ### `categorias`

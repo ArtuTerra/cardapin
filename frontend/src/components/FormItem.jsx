@@ -160,7 +160,7 @@ export default function FormItem({
           onChange={aoMudarCampo}
           className="size-5 accent-[#3f4f3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1c1410]"
         />
-        Novidade
+        Novo
       </label>
 
       <label htmlFor="item-ativo" className="flex min-h-11 items-center gap-3 font-medium">
