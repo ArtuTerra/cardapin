@@ -58,26 +58,20 @@ export default function ItemCardapio({ item, quantidade, onAdicionar, onDiminuir
 function LugarDaFoto({ nome, foto, novo, indice }) {
   const letra = (nome?.trim()?.[0] ?? '·').toLocaleUpperCase('pt-BR')
   return (
-    <div className="relative h-28 w-36 shrink-0">
-      <div className="h-full overflow-hidden rounded-xl bg-oliva">
-        {foto ? (
-          <img
-            src={foto}
-            alt=""
-            className="foto-pan h-full w-[120%] max-w-none object-cover"
-            style={{ animationDelay: `${(indice % 8) * -2}s` }}
-          />
-        ) : (
-          <span className="flex h-full items-center justify-center font-display text-4xl text-papel" aria-hidden="true">
-            {letra}
-          </span>
-        )}
-      </div>
-      {novo ? (
-        <span className="pointer-events-none absolute top-4 -left-3 w-28 -rotate-45 bg-terracota py-1 text-center text-xs font-bold leading-none text-papel">
-          Novidade
+    <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-xl bg-oliva">
+      {foto ? (
+        <img
+          src={foto}
+          alt=""
+          className="foto-pan absolute inset-y-0 left-0 h-full w-[120%] max-w-none object-cover"
+          style={{ animationDelay: `${(indice % 8) * -2}s` }}
+        />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-papel" aria-hidden="true">
+          {letra}
         </span>
-      ) : null}
+      )}
+      {novo ? <span className="faixa-novidade">Novidade</span> : null}
     </div>
   )
 }
