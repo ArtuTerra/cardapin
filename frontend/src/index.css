@@ -106,3 +106,41 @@ textarea {
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+@keyframes cardapio-pan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-16.7%, 0, 0); }
+}
+
+.foto-pan {
+  animation: cardapio-pan 16s ease-in-out infinite alternate;
+}
+
+/* Faixa de canto: a caixa da foto recorta as pontas. */
+.faixa-novidade {
+  position: absolute;
+  z-index: 1;
+  top: 11%;
+  left: -62%;
+  width: 145%;
+  padding: 0.14em 0;
+  background-color: var(--color-terracota);
+  color: var(--color-papel);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 1px rgb(28 20 16 / 0.22);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto-pan {
+    animation: none;
+    width: 100%;
+    transform: none;
+  }
+}

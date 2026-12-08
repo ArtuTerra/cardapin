@@ -5,7 +5,7 @@ export async function listarCardapioAtivo() {
   const supabase = exigirSupabase()
   const { data, error } = await supabase
     .from('itens_cardapio')
-    .select('id, nome, descricao, preco, ativo')
+    .select('id, nome, descricao, preco, ativo, categoria_id, foto_url, novo')
     .eq('ativo', true)
     .order('nome')
 

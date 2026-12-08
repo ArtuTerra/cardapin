@@ -1,6 +1,6 @@
 # 3. Modelo de dados
 
-5 entidades. CRUD completo em `itens_cardapio`. Relação 1:N: `pedidos` → `itens_pedido`.
+CRUD completo em `itens_cardapio`. Relação 1:N: `pedidos` → `itens_pedido`. Categorias agrupam os pratos da mesa.
 
 Alinhado a [06_arquitetura.md](06_arquitetura.md): coluna `role` (não `perfil`).
 
@@ -26,6 +26,21 @@ Trigger no cadastro cria a linha. O primeiro admin é promovido **manualmente** 
 | `descricao` | `text` | opcional |
 | `preco` | `numeric(10,2)` | obrigatório |
 | `ativo` | `boolean` | default `true` |
+| `categoria_id` | `uuid` | FK → `categorias.id`, nulo se o prato ainda não tem grupo |
+| `foto_url` | `text` | URL pública no balde `fotos-cardapio`; nulo sem foto |
+| `novo` | `boolean` | default `false` — a mesa mostra a faixa “Novo” |
+| `created_at` | `timestamptz` | |
+
+### `categorias`
+
+| Atributo | Tipo PG | Observação |
+|----------|---------|------------|
+| `id` | `uuid` | PK |
+| `nome` | `text` | obrigatório |
+| `descricao` | `text` | opcional; a mesa mostra sob o título do grupo |
+| `icone` | `text` | opcional; um dos ícones do formulário (`prato`, `entrada`, `bebida`…) |
+| `ordem` | `integer` | ordem na barra da mesa |
+| `ativo` | `boolean` | default `true`; inativa some da mesa |
 | `created_at` | `timestamptz` | |
 
 ### `pedidos`
@@ -61,6 +76,7 @@ Trigger no cadastro cria a linha. O primeiro admin é promovido **manualmente** 
 
 - `auth.users` **1:1** `profiles`
 - `pedidos` **1:N** `itens_pedido`
+- `categorias` **1:N** `itens_cardapio` (o prato pode ficar sem categoria)
 - `itens_cardapio` **1:N** `itens_pedido`
 - `chamados` independentes (só identificam a mesa neste MVP)
 

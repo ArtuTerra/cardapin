@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import LayoutEquipe from './components/LayoutEquipe.jsx'
 import { AuthProvider } from './contexts/AuthContext.jsx'
+import AdminCategoriasPage from './pages/AdminCategoriasPage.jsx'
 import AdminItemFormPage from './pages/AdminItemFormPage.jsx'
 import AdminItensPage from './pages/AdminItensPage.jsx'
 import ChamadosPage from './pages/ChamadosPage.jsx'
@@ -29,6 +30,7 @@ export default function App() {
                 <Route path="/admin/itens" element={<AdminItensPage />} />
                 <Route path="/admin/itens/novo" element={<AdminItemFormPage />} />
                 <Route path="/admin/itens/:id" element={<AdminItemFormPage />} />
+                <Route path="/admin/categorias" element={<AdminCategoriasPage />} />
               </Route>
             </Route>
           </Route>

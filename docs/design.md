@@ -13,7 +13,7 @@ Direção visual para uso com `/impeccable` (PROMPT 2). Tema: restaurante casual
   - `--color-accent`: verde-oliva / musgo (ação primária — pedir, salvar)
   - `--color-warn`: terracota só para espera longa / chamado (não como tema inteiro)
 - **Tipografia:** display com personalidade para títulos (ex.: Fraunces ou semelhante via Google Fonts); corpo legível (ex.: Source Sans 3). Evitar Inter/Roboto/Arial.
-- **Layout:** mobile-first; uma coluna na mesa; fila da equipe escaneável (mesa + tempo + ações).
+- **Layout:** na mesa, barra no topo, categorias ao lado e os pratos em grade (uma coluna no celular). A fila da equipe continua escaneável (mesa + tempo + ações).
 - **Motion (2–3):** fade-in do cardápio; feedback no botão “Enviar pedido”; destaque suave quando o tempo de espera passa do limiar.
 
 ## Anti-padrões (aula + Impeccable)
