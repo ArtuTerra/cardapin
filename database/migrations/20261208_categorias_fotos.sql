@@ -6,9 +6,22 @@
 CREATE TABLE IF NOT EXISTS public.categorias (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   nome text NOT NULL,
+  descricao text,
+  icone text,
   ordem integer NOT NULL DEFAULT 0,
   ativo boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.categorias ADD COLUMN IF NOT EXISTS descricao text;
+ALTER TABLE public.categorias ADD COLUMN IF NOT EXISTS icone text;
+
+ALTER TABLE public.categorias DROP CONSTRAINT IF EXISTS categorias_icone_check;
+ALTER TABLE public.categorias ADD CONSTRAINT categorias_icone_check CHECK (
+  icone IS NULL OR icone IN (
+    'prato', 'entrada', 'bebida', 'sobremesa', 'estrela',
+    'carne', 'peixe', 'folha', 'pizza', 'cafe'
+  )
 );
 
 ALTER TABLE public.itens_cardapio

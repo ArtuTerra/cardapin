@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { IconeCategoria } from '../components/iconesCategoria.jsx'
 import ItemCardapio from '../components/ItemCardapio.jsx'
 import Carrinho from '../components/Carrinho.jsx'
 import { listarCategoriasAtivas } from '../services/categorias.js'
@@ -28,7 +29,12 @@ export default function MesaPage() {
   const itens = cardapio.data ?? []
   const semCategoria = itens.some((item) => !item.categoria_id)
   const categorias = [
-    ...(categoriasQuery.data ?? []).map((item) => ({ id: item.id, nome: item.nome })),
+    ...(categoriasQuery.data ?? []).map((item) => ({
+      id: item.id,
+      nome: item.nome,
+      descricao: item.descricao,
+      icone: item.icone,
+    })),
     ...(semCategoria ? [{ id: 'sem-categoria', nome: 'Sem categoria' }] : []),
   ]
   const categoria = categorias.find((item) => item.id === categoriaId) ?? categorias[0] ?? null
@@ -112,7 +118,7 @@ export default function MesaPage() {
                 value={busca}
                 onChange={(event) => setBusca(event.target.value)}
                 placeholder="Buscar"
-                className="w-full bg-transparent text-base text-tinta outline-none placeholder:text-tinta/60"
+                className="w-full bg-transparent text-base text-tinta outline-none placeholder:text-[#5c463c]"
               />
             </label>
           </form>
@@ -146,7 +152,7 @@ export default function MesaPage() {
                   ativa ? 'border-2 border-oliva bg-papel text-oliva' : 'border border-transparent bg-papel/50 text-tinta'
                 }`}
               >
-                <Icone nome="pratos" />
+                <IconeCategoria id={item.icone} />
                 {item.nome}
               </button>
             )
@@ -163,14 +169,14 @@ export default function MesaPage() {
                 className="foto-pan absolute inset-y-0 left-0 h-full w-[120%] max-w-none object-cover"
               />
             ) : null}
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(28,20,16,0.15),rgba(28,20,16,0.72))]" />
+            {fotoDaFaixa ? <div className="pointer-events-none absolute inset-0 bg-tinta/55" /> : null}
             <div className="relative flex min-h-44 flex-col justify-end p-6 sm:min-h-56 sm:p-8">
-              <h2 className="font-display text-4xl leading-none tracking-[-0.03em] text-balance sm:text-5xl">
+              <h2 className="font-display text-4xl leading-none tracking-[-0.03em] text-balance text-papel sm:text-5xl">
                 {categoria?.nome ?? 'Cardápio'}
               </h2>
-              <p className="mt-3 max-w-xl text-lg leading-snug">
-                {categoria ? 'Os pratos deste grupo.' : 'O cardápio desta mesa.'}
-              </p>
+              {categoria?.descricao?.trim() ? (
+                <p className="mt-3 max-w-xl text-lg leading-snug text-papel">{categoria.descricao.trim()}</p>
+              ) : null}
             </div>
           </section>
 

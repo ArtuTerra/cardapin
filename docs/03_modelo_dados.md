@@ -37,6 +37,8 @@ Trigger no cadastro cria a linha. O primeiro admin é promovido **manualmente** 
 |----------|---------|------------|
 | `id` | `uuid` | PK |
 | `nome` | `text` | obrigatório |
+| `descricao` | `text` | opcional; a mesa mostra sob o título do grupo |
+| `icone` | `text` | opcional; um dos ícones do formulário (`prato`, `entrada`, `bebida`…) |
 | `ordem` | `integer` | ordem na barra da mesa |
 | `ativo` | `boolean` | default `true`; inativa some da mesa |
 | `created_at` | `timestamptz` | |

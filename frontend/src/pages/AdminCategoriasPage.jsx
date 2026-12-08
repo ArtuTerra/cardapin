@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ICONES_CATEGORIA, IconeCategoria } from '../components/iconesCategoria.jsx'
 import { atualizarCategoria, criarCategoria, listarCategorias } from '../services/categorias.js'
 
 export default function AdminCategoriasPage() {
   const queryClient = useQueryClient()
   const [nome, setNome] = useState('')
+  const [descricao, setDescricao] = useState('')
+  const [icone, setIcone] = useState('prato')
   const [aviso, setAviso] = useState('')
   const [mensagem, setMensagem] = useState(null)
   const [reordenando, setReordenando] = useState(false)
@@ -23,6 +26,8 @@ export default function AdminCategoriasPage() {
     mutationFn: criarCategoria,
     onSuccess: () => {
       setNome('')
+      setDescricao('')
+      setIcone('prato')
       setAviso('')
       atualizarLista()
       setMensagem({ ok: true, texto: 'Categoria criada.' })
@@ -51,7 +56,7 @@ export default function AdminCategoriasPage() {
     }
     setAviso('')
     setMensagem(null)
-    criar.mutate(limpo)
+    criar.mutate({ nome: limpo, descricao: descricao.trim(), icone })
   }
 
   function mover(indice, sentido) {
@@ -83,8 +88,8 @@ export default function AdminCategoriasPage() {
           </Link>
         </header>
 
-        <form onSubmit={aoCriar} className="flex flex-col gap-3 rounded-2xl bg-[#f6eadb] p-4 sm:flex-row sm:items-end">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <form onSubmit={aoCriar} className="flex flex-col gap-3 rounded-2xl bg-[#f6eadb] p-4">
+          <div className="flex flex-col gap-2">
             <label htmlFor="nova-categoria" className="font-medium">Nova categoria</label>
             <input
               id="nova-categoria"
@@ -93,7 +98,19 @@ export default function AdminCategoriasPage() {
               className="min-h-11 rounded-xl border border-[#cbb89a] bg-[#f6eadb] px-3"
             />
           </div>
-          <button type="submit" className="btn-acao" disabled={ocupado}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="nova-descricao" className="font-medium">Descrição na mesa</label>
+            <textarea
+              id="nova-descricao"
+              rows={2}
+              value={descricao}
+              onChange={(event) => setDescricao(event.target.value)}
+              placeholder="Opcional. Aparece sob o título do grupo."
+              className="rounded-xl border border-[#cbb89a] bg-[#f6eadb] px-3 py-2 placeholder:text-[#5c463c]"
+            />
+          </div>
+          <SeletorIcone id="nova-icone" valor={icone} onChange={setIcone} />
+          <button type="submit" className="btn-acao w-fit" disabled={ocupado}>
             {criar.isPending ? 'Criando…' : 'Criar'}
           </button>
         </form>
@@ -124,7 +141,7 @@ export default function AdminCategoriasPage() {
           <ul className="flex flex-col gap-3">
             {lista.map((categoria, indice) => (
               <CategoriaLinha
-                key={categoria.id}
+                key={`${categoria.id}-${categoria.icone ?? ''}-${categoria.descricao ?? ''}-${categoria.ativo}`}
                 categoria={categoria}
                 primeira={indice === 0}
                 ultima={indice === lista.length - 1}
@@ -145,6 +162,8 @@ export default function AdminCategoriasPage() {
 
 function CategoriaLinha({ categoria, primeira, ultima, ocupado, onSalvar, onMover }) {
   const [nome, setNome] = useState(categoria.nome)
+  const [descricao, setDescricao] = useState(categoria.descricao ?? '')
+  const [icone, setIcone] = useState(categoria.icone || 'prato')
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl bg-[#f6eadb] p-4">
@@ -155,6 +174,15 @@ function CategoriaLinha({ categoria, primeira, ultima, ocupado, onSalvar, onMove
         onChange={(event) => setNome(event.target.value)}
         className="min-h-11 rounded-xl border border-[#cbb89a] bg-[#f6eadb] px-3"
       />
+      <label className="font-medium" htmlFor={`descricao-${categoria.id}`}>Descrição na mesa</label>
+      <textarea
+        id={`descricao-${categoria.id}`}
+        rows={2}
+        value={descricao}
+        onChange={(event) => setDescricao(event.target.value)}
+        className="rounded-xl border border-[#cbb89a] bg-[#f6eadb] px-3 py-2"
+      />
+      <SeletorIcone id={`icone-${categoria.id}`} valor={icone} onChange={setIcone} />
       <p className={categoria.ativo ? 'text-[#3f4f3a]' : 'text-[#7a2e22]'}>
         {categoria.ativo ? 'Ativa no cardápio' : 'Inativa — a mesa não vê'}
       </p>
@@ -163,9 +191,13 @@ function CategoriaLinha({ categoria, primeira, ultima, ocupado, onSalvar, onMove
           type="button"
           className="btn-acao"
           disabled={ocupado || nome.trim() === ''}
-          onClick={() => onSalvar({ nome: nome.trim() })}
+          onClick={() => onSalvar({
+            nome: nome.trim(),
+            descricao: descricao.trim() || null,
+            icone,
+          })}
         >
-          Salvar nome
+          Salvar
         </button>
         <button type="button" className="btn-secundario" disabled={ocupado || primeira} onClick={() => onMover(-1)}>
           Subir
@@ -183,5 +215,26 @@ function CategoriaLinha({ categoria, primeira, ultima, ocupado, onSalvar, onMove
         </button>
       </div>
     </li>
+  )
+}
+
+function SeletorIcone({ id, valor, onChange }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="flex items-center gap-2 font-medium">
+        <IconeCategoria id={valor} />
+        Ícone
+      </label>
+      <select
+        id={id}
+        value={valor}
+        onChange={(event) => onChange(event.target.value)}
+        className="min-h-11 rounded-xl border border-[#cbb89a] bg-[#f6eadb] px-3"
+      >
+        {ICONES_CATEGORIA.map((item) => (
+          <option key={item.id} value={item.id}>{item.rotulo}</option>
+        ))}
+      </select>
+    </div>
   )
 }

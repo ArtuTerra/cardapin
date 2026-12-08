@@ -1,6 +1,6 @@
 import { exigirSupabase } from './supabase.js'
 
-const colunas = 'id, nome, ordem, ativo'
+const colunas = 'id, nome, descricao, icone, ordem, ativo'
 
 export async function listarCategorias() {
   const supabase = exigirSupabase()
@@ -18,7 +18,7 @@ export async function listarCategoriasAtivas() {
   const supabase = exigirSupabase()
   const { data, error } = await supabase
     .from('categorias')
-    .select('id, nome, ordem')
+    .select('id, nome, descricao, icone, ordem')
     .eq('ativo', true)
     .order('ordem')
     .order('nome')
@@ -27,13 +27,19 @@ export async function listarCategoriasAtivas() {
   return data ?? []
 }
 
-export async function criarCategoria(nome) {
+export async function criarCategoria({ nome, descricao, icone }) {
   const supabase = exigirSupabase()
   const existentes = await listarCategorias()
   const ordem = existentes.reduce((maior, item) => Math.max(maior, Number(item.ordem) || 0), 0) + 1
   const { data, error } = await supabase
     .from('categorias')
-    .insert({ nome, ordem, ativo: true })
+    .insert({
+      nome,
+      descricao: descricao || null,
+      icone: icone || null,
+      ordem,
+      ativo: true,
+    })
     .select(colunas)
     .single()
 
