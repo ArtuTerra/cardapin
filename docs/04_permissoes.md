@@ -15,6 +15,8 @@ Helper: função `public.is_admin()` com `SECURITY DEFINER` (lê `profiles.role`
 | `itens_cardapio` | INSERT | ❌ | ❌ | ✅ | `is_admin()` |
 | `itens_cardapio` | UPDATE | ❌ | ❌ | ✅ | `is_admin()` |
 | `itens_cardapio` | DELETE | ❌ | ❌ | ✅ | `is_admin()` |
+| `configuracoes` | SELECT | ✅ | ✅ | ✅ | uma linha pública |
+| `configuracoes` | UPDATE | ❌ | ❌ | ✅ | `is_admin()` |
 | `categorias` | SELECT | ✅ só `ativo = true` | ✅ todos | ✅ todos | igual ao cardápio |
 | `categorias` | INSERT/UPDATE/DELETE | ❌ | ❌ | ✅ | `is_admin()` |
 | `storage.fotos-cardapio` | SELECT | ✅ | ✅ | ✅ | balde público |

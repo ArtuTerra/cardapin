@@ -67,6 +67,11 @@ export default function LayoutEquipe() {
                 Categorias
               </NavLink>
             ) : null}
+            {perfil?.role === 'admin' ? (
+              <NavLink to="/admin/aparencia" className={classeAba}>
+                Aparência
+              </NavLink>
+            ) : null}
           </nav>
         </div>
       </header>
