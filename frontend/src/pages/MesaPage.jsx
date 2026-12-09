@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { IconeCategoria } from '../components/iconesCategoria.jsx'
 import ItemCardapio from '../components/ItemCardapio.jsx'
 import Carrinho from '../components/Carrinho.jsx'
+import { useAparencia } from '../contexts/AparenciaContext.jsx'
 import { listarCategoriasAtivas } from '../services/categorias.js'
 import { listarCardapioAtivo } from '../services/cardapio.js'
 import { enviarPedido } from '../services/pedidosCliente.js'
@@ -11,8 +12,11 @@ import { criarChamado } from '../services/chamados.js'
 
 export default function MesaPage() {
   const { mesa } = useParams()
-  const navigate = useNavigate()
+  const aparencia = useAparencia()
+  const config = aparencia.data
+  const nomeCasa = config?.nome_restaurante?.trim() || 'CardapIn'
   const [carrinho, setCarrinho] = useState({})
+  const [avisoPedido, setAvisoPedido] = useState(null)
   const [busca, setBusca] = useState('')
   const [categoriaId, setCategoriaId] = useState('')
   const [carrinhoAberto, setCarrinhoAberto] = useState(false)
@@ -47,7 +51,7 @@ export default function MesaPage() {
   const visiveis = termo
     ? daCategoria.filter((item) => `${item.nome} ${item.descricao ?? ''}`.toLocaleLowerCase('pt-BR').includes(termo))
     : daCategoria
-  const fotoDaFaixa = daCategoria.find((item) => item.foto_url)?.foto_url ?? ''
+  const fotoDaFaixa = config?.banner_url || ''
 
   const linhas = itens
     .filter((item) => (carrinho[item.id] ?? 0) > 0)
@@ -65,8 +69,13 @@ export default function MesaPage() {
 
   const pedido = useMutation({
     mutationFn: enviarPedido,
-    onSuccess: (criado) => {
-      navigate(`/mesa/${mesa}/confirmado`, { state: { pedidoId: criado.id } })
+    onSuccess: () => {
+      setCarrinho({})
+      setCarrinhoAberto(false)
+      setAvisoPedido({ ok: true, texto: 'Pedido enviado para a cozinha.' })
+    },
+    onError: (falha) => {
+      setAvisoPedido({ ok: false, texto: falha?.message || 'Não foi possível enviar o pedido.' })
     },
   })
 
@@ -90,6 +99,7 @@ export default function MesaPage() {
   }
 
   function enviar() {
+    setAvisoPedido(null)
     pedido.mutate({
       mesa,
       itens: linhas.map((linha) => ({
@@ -104,7 +114,11 @@ export default function MesaPage() {
     <div className="min-h-screen bg-mesa text-tinta antialiased">
       <header className="sticky top-0 z-20 border-b border-tinta/10 bg-papel">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 lg:flex-nowrap lg:px-6">
-          <p className="font-display text-3xl leading-none tracking-[-0.03em]">CardapIn</p>
+          {config?.logo_url ? (
+            <img src={config.logo_url} alt={nomeCasa} className="h-10 w-auto max-w-40 object-contain" />
+          ) : (
+            <p className="font-display text-3xl leading-none tracking-[-0.03em]">{nomeCasa}</p>
+          )}
           <form
             className="order-last w-full lg:order-none lg:mx-6 lg:max-w-sm lg:flex-1"
             role="search"
@@ -161,7 +175,7 @@ export default function MesaPage() {
 
         <main className="px-4 pb-10 lg:px-6 lg:py-5">
           <h1 className="sr-only">Cardápio da mesa {mesa}</h1>
-          <section className="relative min-h-44 overflow-hidden rounded-2xl bg-oliva text-papel sm:min-h-56">
+          <section className="relative min-h-44 overflow-hidden rounded-2xl bg-faixa text-papel sm:min-h-56">
             {fotoDaFaixa ? (
               <img
                 src={fotoDaFaixa}
@@ -220,11 +234,10 @@ export default function MesaPage() {
 
           {cardapio.isSuccess && categoriasQuery.isSuccess && visiveis.length > 0 ? (
               <ul className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {visiveis.map((item, indice) => (
+              {visiveis.map((item) => (
                 <li key={item.id}>
                   <ItemCardapio
                     item={item}
-                    indice={indice}
                     quantidade={carrinho[item.id] ?? 0}
                     onAdicionar={() => adicionar(item.id)}
                     onDiminuir={() => diminuir(item.id)}
@@ -242,11 +255,21 @@ export default function MesaPage() {
             linhas={linhas}
             total={total}
             enviando={pedido.isPending}
-            erro={pedido.isError ? (pedido.error?.message ?? 'Não foi possível enviar o pedido.') : null}
+            erro={null}
             onEnviar={enviar}
             onFechar={() => setCarrinhoAberto(false)}
           />
         </PainelCarrinho>
+      ) : null}
+      {avisoPedido ? (
+        <p
+          role={avisoPedido.ok ? 'status' : 'alert'}
+          className={`fixed bottom-4 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl px-4 py-3 text-center text-base font-semibold shadow-[0_12px_28px_-16px_rgba(28,20,16,0.55)] ${
+            avisoPedido.ok ? 'bg-oliva text-papel' : 'bg-papel text-terracota'
+          }`}
+        >
+          {avisoPedido.texto}
+        </p>
       ) : null}
     </div>
   )

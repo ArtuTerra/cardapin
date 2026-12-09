@@ -31,6 +31,19 @@ Trigger no cadastro cria a linha. O primeiro admin é promovido **manualmente** 
 | `novo` | `boolean` | default `false` — a mesa mostra a faixa “Novo” |
 | `created_at` | `timestamptz` | |
 
+### `configuracoes` — uma linha
+
+| Atributo | Tipo PG | Observação |
+|----------|---------|------------|
+| `id` | `smallint` | sempre `1` |
+| `nome_restaurante` | `text` | se vazio, a mesa mostra CardapIn |
+| `logo_url` | `text` | logo no topo; senão, o nome |
+| `banner_url` | `text` | foto da faixa; senão, cor chapada |
+| `cor_primaria` | `text` | `#RRGGBB` dos botões |
+| `cor_destaque` | `text` | `#RRGGBB` da faixa sem foto |
+| `cor_fundo` | `text` | `#RRGGBB` do fundo |
+| `updated_at` | `timestamptz` | |
+
 ### `categorias`
 
 | Atributo | Tipo PG | Observação |
